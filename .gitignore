@@ -1,4 +1,9 @@
 dolphin/
-local/
-.DS_STORE
-MarioKartWii.iso
+__pycache__/
+*.iso
+*.wbfs
+*.rvz
+mkw/
+dolphin-src/
+*.tar
+runs/
