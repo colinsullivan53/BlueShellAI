@@ -69,9 +69,11 @@ class MKWiiEnv:
             max(state["item_count"], 0) / 3,
         ]
 
-    def _reward(self, state):
-        # laps of progress since last step
-        return state["completion_max"] - self.last["completion_max"]
+    def _reward(self, progress, finish_time):
+        reward = progress * config.REWARD_PER_LAP - config.STEP_PENALTY
+        if finish_time is not None:
+            reward += config.FINISH_PAR - finish_time
+        return reward
 
     def _apply(self, action):
         buttons, stick_x = config.ACTIONS[action]
@@ -98,10 +100,10 @@ class MKWiiEnv:
 
         state = self.game.state()
         if state is None:
-            return self._observe(self.last), 0.0, True, {"error": "left race", "why": "error"}
+            return self._observe(self.last), 0.0, True, {"error": "left race", "why": "error", "progress": 0.0}
 
-        reward = self._reward(state)
-        if reward > 0:
+        progress = state["completion_max"] - self.last["completion_max"]   # laps
+        if progress > 0:
             self.progress_frame = state["frame"]
 
         frames_without_progress = state["frame"] - self.progress_frame
@@ -118,11 +120,13 @@ class MKWiiEnv:
 
         if why == "finished":
             state["finish_time"] = self.game.finish_time()
+        reward = self._reward(progress, state.get("finish_time"))
 
         self.last = state
         done = why is not None
         info = dict(state)
         info["why"] = why
+        info["progress"] = progress
         return self._observe(state), reward, done, info
 
     def reset(self):

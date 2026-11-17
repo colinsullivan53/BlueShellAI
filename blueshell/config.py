@@ -158,6 +158,11 @@ ACTIONS = [
     ({"A", "R"}, 0.0),    # hold drift, neutral stick
 ]
 
+# reward = laps of progress * REWARD_PER_LAP - STEP_PENALTY, + (FINISH_PAR - seconds) on finish
+REWARD_PER_LAP = 100
+STEP_PENALTY = 0.01
+FINISH_PAR = 150
+
 # order matches MKWiiEnv._observe()
 OBSERVATIONS = [
     "speed", "lap_frac",
