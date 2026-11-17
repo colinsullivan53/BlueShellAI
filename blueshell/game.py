@@ -1,0 +1,142 @@
+import time
+
+from blueshell.dolphin import Dolphin
+from blueshell.mkwii import MKWii
+from blueshell import config
+
+class MKWiiEnv:
+    n_actions = len(config.ACTIONS)
+
+    def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, **dolphin_kwargs):
+        self.frame_skip = frame_skip
+        self.max_frames = max_frames
+        self.stuck_frames = stuck_frames    # quit after frames without progress
+
+        self.dolphin = Dolphin(iso, **dolphin_kwargs).start()
+        self.pad = self.dolphin.pad
+        self.game = MKWii(self.dolphin.memory)
+        self.pad.read_frame = self.game.frame    
+
+        self.held = set()
+        self.last = None
+        self.start_frame = None
+        self.progress_frame = None
+
+        self._wait_for_race()
+        self.pad.pause()
+
+    def _wait_for_race(self, timeout=60.0): 
+        deadline = time.time() + timeout
+        first_frame = None
+
+        while time.time() < deadline:
+            state = self.game.state()
+            if state is not None:
+                if first_frame is None:
+                    first_frame = state["frame"]
+                elif state["frame"] > first_frame + 10:
+                    return
+            time.sleep(0.05)
+
+        raise RuntimeError("game never reached a running race (is the save state at a race?)")
+
+    # turn raw state into agent state
+    def _observe(self, state):
+        # [-1, 1]
+        x, y, z = state["pos"]
+        vx, vy, vz = state["vel"]
+        fx, fy, fz = state["facing"]
+
+        return [
+            state["speed"] / 100,
+            state["completion"] % 1.0,
+            x / 10000,
+            y / 10000,
+            z / 10000,
+            vx / 100,
+            vy / 100,
+            vz / 100,
+            fx,
+            fy,
+            fz,
+            float(state["offroad"]),
+            float(state["airborne"]),
+            state["drift_state"] / 2,
+            state["mt_charge"] / 270,
+            min(state["mt_boost"], 60) / 60,
+            min(state["mushroom_boost"], 90) / 90,
+            float(state["wrong_way"]),
+            max(state["item_count"], 0) / 3,
+        ]
+
+    def _reward(self, state):
+        # laps of progress since last step
+        return state["completion_max"] - self.last["completion_max"]
+
+    def _apply(self, action):
+        buttons, stick_x = config.ACTIONS[action]
+
+        for button in self.held - buttons:
+            self.pad.release(button)
+        for button in buttons - self.held:
+            self.pad.press(button)
+        self.held = set(buttons)
+
+        self.pad.stick(stick_x, 0.0)
+        self.pad.flush()
+
+    def _release_everything(self):
+        for button in list(self.held):
+            self.pad.release(button)
+        self.held = set()
+        self.pad.stick(0, 0)
+        self.pad.flush()
+
+    def step(self, action):
+        self._apply(action)
+        self.pad.advance(self.frame_skip)
+
+        state = self.game.state()
+        if state is None:
+            return self._observe(self.last), 0.0, True, {"error": "left race", "why": "error"}
+
+        reward = self._reward(state)
+        if reward > 0:
+            self.progress_frame = state["frame"]
+
+        frames_without_progress = state["frame"] - self.progress_frame
+        frames_this_episode = state["frame"] - self.start_frame
+
+        if state["finished"]:
+            why = "finished"
+        elif frames_without_progress > self.stuck_frames:
+            why = "stuck"
+        elif frames_this_episode > self.max_frames:
+            why = "timeout"
+        else:
+            why = None
+
+        if why == "finished":
+            state["finish_time"] = self.game.finish_time()
+
+        self.last = state
+        done = why is not None
+        info = dict(state)
+        info["why"] = why
+        return self._observe(state), reward, done, info
+
+    def reset(self):
+        self._release_everything()
+        self.pad.load_state()
+
+        state = self.game.state()
+        if state is None:
+            raise RuntimeError("reset: not in a race after loading the save state")
+
+        self.start_frame = state["frame"]
+        self.progress_frame = state["frame"]
+        self.last = state
+        return self._observe(state)
+
+    def close(self):
+        self.dolphin.stop()
