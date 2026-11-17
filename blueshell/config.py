@@ -157,3 +157,14 @@ ACTIONS = [
     ({"A"}, 0.5),         # slight right
     ({"A", "R"}, 0.0),    # hold drift, neutral stick
 ]
+
+# order matches MKWiiEnv._observe()
+OBSERVATIONS = [
+    "speed", "lap_frac",
+    "x", "y", "z",
+    "vx", "vy", "vz",
+    "fx", "fy", "fz",
+    "offroad", "airborne",
+    "drift_state", "mt_charge", "mt_boost", "mushroom_boost",
+    "wrong_way", "items",
+]
