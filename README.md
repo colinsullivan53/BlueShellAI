@@ -1,10 +1,52 @@
 # BlueShell AI
-BlueShell is an AI agent trained to play Mario Kart Wii.
+BlueShell is an AI agent trained to play Mario Kart Wii. It uses a Double DQN with multiple modifications to learn state and action values. 
 
-## Possible Goals (in order)
--Complete time trial
--Beat humans in time trial
--Complete versus race with CPUs, no items
--Complete versus race with CPUs, with items
--Win versus race with CPUs, with items
--Win versus race with Humans+CPUs, with items
+## Possible Goals
+- [✓] Complete time trial 
+- [ ] Beat humans in time trial
+- [ ] Complete versus race with CPUs, no items
+- [ ] Complete versus race with CPUs, with items
+- [ ] Win versus race with CPUs, with items
+- [ ] Win versus race with Humans+CPUs, with items
+
+## Files
+- ```config.py``` contains static constants for agent training and memory offsets
+- ```dolphin.py``` runs the game headlessly to lower processing demands and speed up simulation. 
+- ```pipepad.py``` and ```xinput.py``` provide a programatic controller API for Dolphin on Linux and Windows 
+- ```memory.py``` and ```mkwii.py``` address into Dolphin's RAM and extract game state values.
+- ```game.py``` creates the agent game loop, with reset() and step(action)
+
+The agent is presented with game information: 
+```dolphin.py -> memory.py -> mkwii.py -> game.py -> Agent```
+
+The agent chooses a game action:
+```Agent -> game.py -> (pipepad.py or xinput.py) -> dolphin.py```
+
+
+## Setup
+
+**Linux / WSL**:
+
+```bash
+linux/build_dolphin.sh     # few mins, gcc 12+, cmake 3.25+, git, make 
+```
+
+The script clones Dolphin (2609a) into `~/dolphin-src`, patches it, and builds `dolphin-emu-nogui`. 
+
+**Windows**:
+
+Unzip Dolphin (2609a) to `dolphin/Dolphin-x64/` and `pip install vgamepad` (needs the ViGEmBus driver). 
+
+## Training and evaluating
+
+You need `RMCE01.wbfs`, and a save state file `RMCE01.s01` through `RMCE01.s10`
+
+```bash
+python3 train.py mkw/RMCE01.wbfs mkw/RMCE01.s01
+python3 play.py mkw/RMCE01.wbfs mkw/RMCE01.s01 --policy train.py --weights runs/<run>/latest.pt --episodes 5
+```
+
+`play.py` writes `summary.json`, plus `ep*.json` (per-step trace) and `ep*.svg` (top-down path coloured by speed) for each episode. 
+
+To watch on Windows, add `--watch`. Watching runs at about 0.4x realtime since stock Dolphin can only frame-by-frame with hotkey spam.
+

@@ -7,3 +7,4 @@ mkw/
 dolphin-src/
 *.tar
 runs/
+.vscode/
