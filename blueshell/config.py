@@ -88,8 +88,9 @@ Source = 0
 MEM1_SIZE = 0x01800000 # 24 MiB (game memory, 0x80000000 / 0xC0000000)
 L1_SIZE = 0x00040000 # 256 KiB 
 MEM2_SIZE = 0x04000000 # 64 MiB (game memory, 0x90000000 / 0xD0000000)
-MEM2_OFFSET = MEM1_SIZE + L1_SIZE 
-BLOCK_SIZE = MEM1_SIZE + L1_SIZE + MEM2_SIZE
+MEM1_BLOCK = 0x02000000 # dolphin rounds MEM1 up to 32 MiB 
+MEM2_OFFSET = MEM1_BLOCK + L1_SIZE
+BLOCK_SIZE = MEM1_BLOCK + L1_SIZE + MEM2_SIZE
 
 
 # Mario Kart Wii addresses  
@@ -156,6 +157,7 @@ ACTIONS = [
     ({"A"}, -0.5),        # slight left
     ({"A"}, 0.5),         # slight right
     ({"A", "R"}, 0.0),    # hold drift, neutral stick
+    # (set(), 0.0),         # no gas 
 ]
 
 # reward = laps of progress * REWARD_PER_LAP - STEP_PENALTY, + (FINISH_PAR - seconds) on finish

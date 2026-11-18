@@ -104,7 +104,7 @@ class MKWiiEnv:
             return self._observe(self.last), 0.0, True, {"error": "left race", "why": "error", "progress": 0.0}
 
         progress = state["completion_max"] - self.last["completion_max"]   # laps
-        if progress > 0:
+        if progress > 0 or state["stage"] < 2:   
             self.progress_frame = state["frame"]
 
         frames_without_progress = state["frame"] - self.progress_frame
