@@ -123,9 +123,9 @@ class PipePad:
     def advance(self, frames):
         self._control(f"STEP {frames}")
 
-    def load_state(self):
+    def load_state(self, slot=1):
         # must be paused
-        self._control("LOAD 1")
+        self._control(f"LOAD {slot}")
 
     def save_state(self):
         self._control("SAVE 1")
