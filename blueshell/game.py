@@ -71,8 +71,9 @@ class MKWiiEnv:
 
     def _reward(self, progress, finish_time):
         reward = progress * config.REWARD_PER_LAP - config.STEP_PENALTY
+        reward -= config.WRONG_WAY_PENALTY * self.last["wrong_way"]
         if finish_time is not None:
-            reward += config.FINISH_PAR - finish_time
+            reward += max(0, config.FINISH_PAR - finish_time)
         return reward
 
     def _apply(self, action):
@@ -120,7 +121,7 @@ class MKWiiEnv:
 
         if why == "finished":
             state["finish_time"] = self.game.finish_time()
-        reward = self._reward(progress, state.get("finish_time"))
+        reward = self._reward(progress, state.get("finish_time"), state)
 
         self.last = state
         done = why is not None
