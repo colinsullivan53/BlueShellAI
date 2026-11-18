@@ -114,7 +114,9 @@ class XInputPad:
     def flush(self):
         self.gamepad.update()
 
-    def load_state(self):
+    def load_state(self, slot=1):
+        if slot != 1:
+            raise ValueError("Windows pad only has a hotkey for slot 1")
         frame_before = self.read_frame()
 
         # press back 
