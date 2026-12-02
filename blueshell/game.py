@@ -69,9 +69,9 @@ class MKWiiEnv:
             max(state["item_count"], 0) / 3,
         ]
 
-    def _reward(self, progress, finish_time):
+    def _reward(self, progress, finish_time, state):
         reward = progress * config.REWARD_PER_LAP - config.STEP_PENALTY
-        reward -= config.WRONG_WAY_PENALTY * self.last["wrong_way"]
+        reward -= config.WRONG_WAY_PENALTY * state["wrong_way"]
         if finish_time is not None:
             reward += max(0, config.FINISH_PAR - finish_time)
         return reward
