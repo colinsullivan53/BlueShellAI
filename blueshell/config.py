@@ -165,7 +165,7 @@ ACTIONS = [
 
 # reward = laps of progress * REWARD_PER_LAP - STEP_PENALTY, + (FINISH_PAR - seconds) on finish
 REWARD_PER_LAP = 100
-STEP_PENALTY = 0.01
+STEP_PENALTY = 0.05
 FINISH_PAR = 150
 WRONG_WAY_PENALTY = 0.01
 
