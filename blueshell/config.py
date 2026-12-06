@@ -157,7 +157,10 @@ ACTIONS = [
     ({"A"}, -0.5),        # slight left
     ({"A"}, 0.5),         # slight right
     ({"A", "R"}, 0.0),    # hold drift, neutral stick
-    # (set(), 0.0),         # no gas 
+    (set(), 0.0),         # no gas 
+    (set(), -1.0),        # no gas, turn left
+    (set(), 1.0),         # no gas, turn right
+    ({"B"}, 0.0),         # brake
 ]
 
 # reward = laps of progress * REWARD_PER_LAP - STEP_PENALTY, + (FINISH_PAR - seconds) on finish
