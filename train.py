@@ -31,6 +31,7 @@ SAVE_EVERY = 50_000
 
 OBS_SIZE = len(OBSERVATIONS)
 N_ACTIONS = len(ACTIONS)
+RANDOM_ACTIONS = [i for i, (buttons, _) in enumerate(ACTIONS) if "L" not in buttons] 
 
 
 class QNetwork(nn.Module):
@@ -102,7 +103,7 @@ def choose_actions(q1, observations, epsilon):
     actions = []
     for i in range(len(observations)):
         if random.random() < epsilon:
-            actions.append(random.randrange(N_ACTIONS))
+            actions.append(random.choice(RANDOM_ACTIONS))
         else:
             actions.append(int(q_values[i].argmax()))
     return actions
