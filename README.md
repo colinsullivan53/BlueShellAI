@@ -46,6 +46,14 @@ python3 train.py mkw/RMCE01.wbfs mkw/RMCE01.s01
 python3 play.py mkw/RMCE01.wbfs mkw/RMCE01.s01 --policy train.py --weights runs/<run>/latest.pt --episodes 5
 ```
 
+`train.py` writes `config.json` (hyperparameters, seed, git commit), `log.csv` (one row per episode: progress, return, lap times, speed, offroad/drift fractions, action usage) and `train_stats.csv` (loss, Q values, gradient norm, throughput) next to the checkpoints. Column meanings are commented at the top of `train.py`.
+
+`evaluate.py` runs every `model_<step>.pt` greedily on every track in `tracks/` and writes `eval.csv` (marking which track was trained on), for clean learning curves and generalisation comparisons:
+
+```bash
+python3 evaluate.py RMCE01.wbfs runs/<run> --every 2       # or: sbatch --export=ALL,RUN_DIR=runs/<run> slurm/eval_checkpoints.sbatch
+```
+
 `play.py` writes `summary.json`, plus `ep*.json` (per-step trace) and `ep*.svg` (top-down path coloured by speed) for each episode. 
 
 To watch on Windows, add `--watch`. Watching runs at about 0.4x realtime since stock Dolphin can only frame-by-frame with hotkey spam.

@@ -7,4 +7,7 @@ mkw/
 dolphin-src/
 *.tar
 runs/
-.vscode/
+.vscode/.pip-tmp/
+.venv/
+tracks/
+slurm/logs

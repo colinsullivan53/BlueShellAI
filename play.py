@@ -34,6 +34,7 @@ def run_episode(env, act=None, replay=None):
     obs = env.reset()
     trace = []
     progress = 0.0
+    total_reward = 0.0
     info = {}
     done = False
 
@@ -47,6 +48,7 @@ def run_episode(env, act=None, replay=None):
 
         obs, reward, done, info = env.step(action)
         progress += info["progress"]
+        total_reward += reward
         trace.append({
             "frame": info["frame"],
             "action": action,
@@ -60,6 +62,7 @@ def run_episode(env, act=None, replay=None):
         "finish_time": info.get("finish_time"),
         "lap_splits": env.game.lap_splits(),
         "progress": round(progress, 4),   # laps
+        "return": round(total_reward, 3), # undiscounted sum of rewards
         "steps": len(trace),
         "trace": trace,
     }
