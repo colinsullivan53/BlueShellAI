@@ -8,3 +8,4 @@ dolphin-src/
 *.tar
 runs/
 .vscode/
+local/
