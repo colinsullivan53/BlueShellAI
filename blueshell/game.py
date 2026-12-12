@@ -72,6 +72,8 @@ class MKWiiEnv:
     def _reward(self, progress, finish_time, state):
         reward = progress * config.REWARD_PER_LAP - config.STEP_PENALTY
         reward -= config.WRONG_WAY_PENALTY * state["wrong_way"]
+        if state ["mt_boost"] > 0 and self.last["mt_boost"] == 0:
+            reward += config.MT_BONUS 
         if finish_time is not None:
             reward += max(0, config.FINISH_PAR - finish_time)
         return reward
