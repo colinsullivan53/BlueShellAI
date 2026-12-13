@@ -39,16 +39,18 @@ Unzip Dolphin (2609a) to `dolphin/Dolphin-x64/` and `pip install vgamepad` (need
 
 ## Training and evaluating
 
-You need `RMCE01.wbfs`, and a save state file `RMCE01.s01` through `RMCE01.s10`
+You need `RMCE01.wbfs`, a save state per track at `track_files/<track>/<start>/RMCE01.s01` (`<start>` is `go` or `countdown`; not in git), and the track's checkpoint CSV at `tracks/<track>.csv` (in git).
+
+The agent sees only kart-relative information, so the same features mean the same thing on any track: speed, velocity along/across/vertical to its facing, surface, drift and boost state, items, and the distance and angle to the next `TRACK_LOOKAHEAD` track checkpoints (the game's lines across the road, read from `tracks/<track>.csv`). See `OBSERVATIONS` in `config.py`.
 
 ```bash
-python3 train.py mkw/RMCE01.wbfs mkw/RMCE01.s01
-python3 play.py mkw/RMCE01.wbfs mkw/RMCE01.s01 --policy train.py --weights runs/<run>/latest.pt --episodes 5
+python3 train.py RMCE01.wbfs track_files/luigi_circuit/go/RMCE01.s01
+python3 play.py RMCE01.wbfs track_files/luigi_circuit/go/RMCE01.s01 --policy train.py --weights runs/<run>/latest.pt --episodes 5
 ```
 
 `train.py` writes `config.json` (hyperparameters, seed, git commit), `log.csv` (one row per episode: progress, return, lap times, speed, offroad/drift fractions, action usage) and `train_stats.csv` (loss, Q values, gradient norm, throughput) next to the checkpoints. Column meanings are commented at the top of `train.py`.
 
-`evaluate.py` runs every `model_<step>.pt` greedily on every track in `tracks/` and writes `eval.csv` (marking which track was trained on), for clean learning curves and generalisation comparisons:
+`evaluate.py` runs every `model_<step>.pt` greedily on every track that has a save state and a checkpoint CSV, and writes `eval.csv` (marking which track was trained on), for clean learning curves and generalisation comparisons:
 
 ```bash
 python3 evaluate.py RMCE01.wbfs runs/<run> --every 2       # or: sbatch --export=ALL,RUN_DIR=runs/<run> slurm/eval_checkpoints.sbatch

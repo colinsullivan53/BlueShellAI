@@ -170,13 +170,28 @@ FINISH_PAR = 150
 WRONG_WAY_PENALTY = 0.01
 MT_BONUS = 0
 
-# order matches MKWiiEnv._observe()
+# old observations: absolute world position/velocity/facing, which only mean something on one track
+# OBSERVATIONS = [
+#     "speed", "lap_frac",
+#     "x", "y", "z",
+#     "vx", "vy", "vz",
+#     "fx", "fy", "fz",
+#     "offroad", "airborne",
+#     "drift_state", "mt_charge", "mt_boost", "mushroom_boost",
+#     "wrong_way", "items",
+# ]
+
+# track observations: distance + angle to the next TRACK_LOOKAHEAD track checkpoints (tracks/<track>.csv)
+TRACK_LOOKAHEAD = 4
+CHECKPOINT_DIST_SCALE = 10000   # world units; track checkpoints are ~4,000-10,000 apart
+
+# order matches MKWiiEnv._observe(). Everything is relative to the kart, so it means the same on any track.
 OBSERVATIONS = [
-    "speed", "lap_frac",
-    "x", "y", "z",
-    "vx", "vy", "vz",
-    "fx", "fy", "fz",
+    "speed",
+    "v_forward", "v_side", "vy",   # velocity along the kart's facing, sideways to it, and vertical
     "offroad", "airborne",
     "drift_state", "mt_charge", "mt_boost", "mushroom_boost",
     "wrong_way", "items",
-]
+] + [f"cp{i}_{part}" for i in range(1, TRACK_LOOKAHEAD + 1) for part in ("dist", "angle")]
+# cpN_dist: distance to the middle of the Nth checkpoint line ahead / CHECKPOINT_DIST_SCALE
+# cpN_angle: angle to it / pi, in [-1, 1]; 0 = straight ahead, positive = left, negative = right

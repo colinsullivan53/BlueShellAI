@@ -1,8 +1,9 @@
 # Greedy evaluation of every saved checkpoint of a training run, on one or more tracks.
 # Gives clean learning curves (no epsilon noise) and, on tracks the agent never trained on,
-# a measure of generalisation.
+# a measure of generalization.
 #
 #   python3 evaluate.py RMCE01.wbfs runs/<run>                       # every checkpoint, all tracks
+#   (a track needs track_files/<track>/<start>/RMCE01.s01 and tracks/<track>.csv)
 #   python3 evaluate.py RMCE01.wbfs runs/<run> --every 4 --tracks luigi_circuit mario_circuit
 #
 # Writes to the run directory:
@@ -11,8 +12,6 @@
 #   eval_traces/<track>.svg      top-down path coloured by speed, red dots = offroad
 #
 # Rows already in eval.csv are skipped, so an interrupted evaluation can be rerun to resume.
-# Checkpoints must match the current network/observation code: evaluate a run with the commit
-# that trained it (see "git" in the run's config.json).
 import argparse
 import csv
 import glob
@@ -23,13 +22,16 @@ import re
 import torch
 
 from blueshell.dolphin import default_user_dir
+from blueshell.config import OBSERVATIONS
 from blueshell.game import MKWiiEnv
+from blueshell.track import TRACK_FILES_DIR, csv_path
 from play import run_episode, svg
 from train import ACTIONS, CsvLog, QNetwork, action_name, lap_times
 
 EVAL_COLUMNS = [
     "step",            # training steps of the checkpoint (model_<step>.pt)
-    "track",           # track folder name under tracks/
+    # "track_files",           # track folder w/ game files name under tracks/
+    "track",           # track name: save states in track_files/<track>/, checkpoint CSV at tracks/<track>.csv
     "trained_on",      # 1 if this is the track the run trained on, else 0 (unseen track)
     "episode",         # repeat index for this (track, checkpoint), from 0
     "why",             # how it ended: finished / stuck / timeout / error
@@ -81,7 +83,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("game")
     parser.add_argument("run_dir")
-    parser.add_argument("--tracks", nargs="+", help="track folder names (default: every folder in tracks/)")
+    # parser.add_argument("--tracks", nargs="+", help="track folder names (default: every folder in tracks/)")
+    parser.add_argument("--tracks", nargs="+",
+                        help="track names (default: every track with a save state in track_files/ and a CSV in tracks/)")
     parser.add_argument("--start", default="go", help="save state folder inside each track: go or countdown")
     parser.add_argument("--every", type=int, default=1, help="evaluate every Nth checkpoint (last always included)")
     parser.add_argument("--episodes", type=int, default=1,
@@ -90,8 +94,17 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(2)
 
-    tracks = args.tracks or sorted(
-        name for name in os.listdir("tracks") if os.path.exists(os.path.join("tracks", name, args.start, "RMCE01.s01")))
+    # tracks = args.tracks or sorted(
+    #     name for name in os.listdir("tracks") if os.path.exists(os.path.join("tracks", name, args.start, "RMCE01.s01")))
+    # a track needs its save state (track_files/<track>/<start>/RMCE01.s01) and its checkpoint CSV (tracks/<track>.csv)
+    tracks = []
+    for name in args.tracks or sorted(os.listdir(TRACK_FILES_DIR)):
+        if not os.path.exists(os.path.join(TRACK_FILES_DIR, name, args.start, "RMCE01.s01")):
+            print(f"skipping {name}: no save state in track_files/{name}/{args.start}/", flush=True)
+        elif not os.path.exists(csv_path(name)):
+            print(f"skipping {name}: no checkpoint CSV at tracks/{name}.csv", flush=True)
+        else:
+            tracks.append(name)
     models = checkpoints(args.run_dir, args.every)
     if not models:
         raise SystemExit(f"no model_*.pt in {args.run_dir}")
@@ -101,7 +114,14 @@ def main():
     config_path = os.path.join(args.run_dir, "config.json")
     if os.path.exists(config_path):
         with open(config_path) as config_file:
-            trained_state = os.path.normpath(json.load(config_file)["save_state"])
+            # trained_state = os.path.normpath(json.load(config_file)["save_state"])
+            run_config = json.load(config_file)
+        trained_state = os.path.normpath(run_config["save_state"])
+        # checkpoints only work with the observations they were trained on
+        if run_config.get("observations") != OBSERVATIONS:
+            raise SystemExit(f"{args.run_dir} was trained with different observations than this code uses:\n"
+                             f"  run:  {run_config.get('observations')}\n  code: {OBSERVATIONS}\n"
+                             f"Check out the commit in its config.json (git.commit) to evaluate it.")
 
     out_csv = os.path.join(args.run_dir, "eval.csv")
     done = already_done(out_csv)
@@ -116,8 +136,9 @@ def main():
                     if any((track, step, e) not in done for e in range(args.episodes))]
             if not todo:
                 continue
-            state = os.path.join("tracks", track, args.start, "RMCE01.s01")
-            # save_state looks like .../tracks/<track>/<start>/RMCE01.s01
+            # state = os.path.join("tracks", track, args.start, "RMCE01.s01")
+            state = os.path.join(TRACK_FILES_DIR, track, args.start, "RMCE01.s01")
+            # save_state looks like .../track_files/<track>/<start>/RMCE01.s01
             trained_on = int(trained_state.split(os.sep)[-3:-2] == [track])
 
             # one Dolphin per track (the save state is fixed at launch), reused for every checkpoint
@@ -153,7 +174,7 @@ def main():
                                 json.dump(result, trace_file)
                             with open(os.path.join(trace_dir, f"{track}.svg"), "w") as svg_file:
                                 svg_file.write(svg(trace, f"{track} model_{step}: {result['why']} "
-                                                          f"{result['finish_time'] or ''}"))
+                                                          f"{result['finish_time'] or ''}", env.track))
             finally:
                 env.close()
     finally:

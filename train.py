@@ -267,6 +267,9 @@ def write_config(path, args, env):
         "network": str(QNetwork()),
         "environment": {
             "frame_skip": env.frame_skip, "max_frames": env.max_frames, "stuck_frames": env.stuck_frames,
+            # track observations: which checkpoint CSV, how many checkpoints ahead, distance scale
+            "track_csv": os.path.relpath(env.track.path), "TRACK_LOOKAHEAD": config.TRACK_LOOKAHEAD,
+            "CHECKPOINT_DIST_SCALE": config.CHECKPOINT_DIST_SCALE,
         },
         "reward": {
             "REWARD_PER_LAP": config.REWARD_PER_LAP, "STEP_PENALTY": config.STEP_PENALTY,

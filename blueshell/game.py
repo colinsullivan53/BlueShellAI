@@ -1,16 +1,26 @@
+import math
 import time
 
 from blueshell.dolphin import Dolphin
 from blueshell.mkwii import MKWii
+from blueshell.track import Track
 from blueshell import config
 
 class MKWiiEnv:
     n_actions = len(config.ACTIONS)
 
-    def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, **dolphin_kwargs):
+    # def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, **dolphin_kwargs):
+    # track_csv: track checkpoint CSV; by default tracks/<track>.csv for the save state's track
+    def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, track_csv=None, **dolphin_kwargs):
         self.frame_skip = frame_skip
         self.max_frames = max_frames
         self.stuck_frames = stuck_frames    # quit after frames without progress
+        if track_csv:
+            self.track = Track(track_csv)
+        elif dolphin_kwargs.get("save_state"):
+            self.track = Track.for_save_state(dolphin_kwargs["save_state"])
+        else:
+            raise ValueError("MKWiiEnv needs save_state or track_csv to load the track checkpoints")
 
         self.dolphin = Dolphin(iso, **dolphin_kwargs).start()
         self.pad = self.dolphin.pad
@@ -47,18 +57,31 @@ class MKWiiEnv:
         vx, vy, vz = state["vel"]
         fx, fy, fz = state["facing"]
 
+        # velocity relative to the kart: along its (ground-flattened) facing, and sideways to it
+        norm = math.hypot(fx, fz) or 1.0
+        v_forward = (vx * fx + vz * fz) / norm
+        v_side = (vx * fz - vz * fx) / norm
+
+        # distance + angle to the next few track checkpoints, from the CSV and the game's checkpoint id
+        track_features = []
+        for distance, angle in self.track.lookahead(state["checkpoint"], x, z, fx, fz, config.TRACK_LOOKAHEAD):
+            track_features += [distance / config.CHECKPOINT_DIST_SCALE, angle / math.pi]   # angle in [-1, 1], + = left
+
         return [
             state["speed"] / 100,
-            state["completion"] % 1.0,
-            x / 10000,
-            y / 10000,
-            z / 10000,
-            vx / 100,
+            # state["completion"] % 1.0,   # old: lap_frac; a given value is a different place on each track
+            # x / 10000,                   # old: absolute world position/velocity/facing
+            # y / 10000,
+            # z / 10000,
+            # vx / 100,
+            # vy / 100,
+            # vz / 100,
+            # fx,
+            # fy,
+            # fz,
+            v_forward / 100,
+            v_side / 100,
             vy / 100,
-            vz / 100,
-            fx,
-            fy,
-            fz,
             float(state["offroad"]),
             float(state["airborne"]),
             state["drift_state"] / 2,
@@ -67,7 +90,7 @@ class MKWiiEnv:
             min(state["mushroom_boost"], 90) / 90,
             float(state["wrong_way"]),
             max(state["item_count"], 0) / 3,
-        ]
+        ] + track_features
 
     def _reward(self, progress, finish_time, state):
         reward = progress * config.REWARD_PER_LAP - config.STEP_PENALTY

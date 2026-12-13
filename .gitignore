@@ -9,6 +9,6 @@ dolphin-src/
 runs/
 .vscode/
 .venv/
-tracks/
-slurm/logs
+track_files/
+slurm/*
 local/

@@ -11,6 +11,7 @@ import time
 
 import torch
 
+from blueshell.config import OBSERVATIONS
 from blueshell.game import MKWiiEnv
 from train import QNetwork
 
@@ -18,7 +19,17 @@ def load_policy(path, weights):
     spec = importlib.util.spec_from_file_location("policy", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-     
+
+    # weights only work with the observations they were trained on (config.json is saved next to them)
+    config_path = os.path.join(os.path.dirname(weights), "config.json")
+    if os.path.exists(config_path):
+        with open(config_path) as config_file:
+            trained_observations = json.load(config_file).get("observations")
+        if trained_observations != OBSERVATIONS:
+            raise SystemExit(f"{weights} was trained with different observations than this code uses:\n"
+                             f"  run:  {trained_observations}\n  code: {OBSERVATIONS}\n"
+                             f"Check out the commit in its config.json (git.commit) to play it.")
+
     network = QNetwork()
     network.load_state_dict(torch.load(weights, map_location="cpu"))
     network.eval()
@@ -55,6 +66,7 @@ def run_episode(env, act=None, replay=None):
             "pos": [round(v, 1) for v in info["pos"]],
             "speed": round(info["speed"], 2),
             "offroad": info["offroad"],
+            "checkpoint": info["checkpoint"],
         })
 
     return {
@@ -68,11 +80,16 @@ def run_episode(env, act=None, replay=None):
     }
 
 
-def svg(trace, title):
-    # top-down path, blue (slow) -> red (fast), red dots offroad
+# def svg(trace, title):
+def svg(trace, title, track=None):
+    # top-down path, blue (slow) -> red (fast), red dots offroad; grey lines = track checkpoints if track given
     size, margin = 800, 30
     xs = [step["pos"][0] for step in trace]
     zs = [step["pos"][2] for step in trace]
+    if track is not None:   # widen the view so every checkpoint line fits
+        for left, right in track.lines.values():
+            xs += [left[0], right[0]]
+            zs += [left[1], right[1]]
     span = max(max(xs) - min(xs), max(zs) - min(zs), 1.0)
     top_speed = max(max(step["speed"] for step in trace), 1.0)
 
@@ -85,6 +102,12 @@ def svg(trace, title):
         f"<svg xmlns='http://www.w3.org/2000/svg' width='{size}' height='{size + 40}' style='background:#111'>",
         f"<text x='10' y='{size + 25}' fill='#ddd' font-family='monospace'>{title}</text>",
     ]
+    if track is not None:
+        for checkpoint, (left, right) in track.lines.items():
+            x1, y1 = point({"pos": (left[0], 0, left[1])})
+            x2, y2 = point({"pos": (right[0], 0, right[1])})
+            lines.append(f"<line x1='{x1:.1f}' y1='{y1:.1f}' x2='{x2:.1f}' y2='{y2:.1f}' stroke='#555' stroke-width='1.5'/>")
+            lines.append(f"<text x='{x1:.1f}' y='{y1:.1f}' fill='#888' font-family='monospace' font-size='11'>{checkpoint}</text>")
     for previous, step in zip(trace, trace[1:]):
         x1, y1 = point(previous)
         x2, y2 = point(step)
@@ -149,7 +172,8 @@ def main():
             with open(os.path.join(out, f"ep{episode}.json"), "w") as json_file:
                 json.dump(result, json_file)
             with open(os.path.join(out, f"ep{episode}.svg"), "w") as svg_file:
-                svg_file.write(svg(result["trace"], f"{name} ep{episode}: {result['why']} {finish}"))
+                # svg_file.write(svg(result["trace"], f"{name} ep{episode}: {result['why']} {finish}"))
+                svg_file.write(svg(result["trace"], f"{name} ep{episode}: {result['why']} {finish}", env.track))
 
             del result["trace"]
             results.append(result)
