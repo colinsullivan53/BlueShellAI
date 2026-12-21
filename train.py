@@ -1,6 +1,6 @@
 # Double DQN (dueling, n-step) on Luigi Circuit time trial, N_ENVS Dolphins in parallel
 # python3 train.py GAME STATE [STATE ...] [--steps N] [--out DIR] [--seed S]
-# several STATEs (one per track): Dolphin i plays STATE[i % number of states]
+# several STATEs (one per track): every Dolphin plays a random one of them each episode (Linux only)
 # (old usage line) # python3 agent.py GAME STATE
 #
 # Files written to --out:
@@ -61,6 +61,7 @@ EPISODE_COLUMNS = [
     "wall_time_s",     # seconds since training started
     "episode",         # episode number, counting all Dolphins
     "env_id",          # which Dolphin (0..N_ENVS-1) played the episode
+    "track",           # which track (tracks/<track>.csv) the episode was on
     "why",             # how it ended: finished / stuck / timeout / error
     "progress_laps",   # laps of track covered (3.0 = full race)
     "return",          # undiscounted sum of rewards: what the agent is optimising
@@ -268,8 +269,9 @@ def write_config(path, args, env):
         "network": str(QNetwork()),
         "environment": {
             "frame_skip": env.frame_skip, "max_frames": env.max_frames, "stuck_frames": env.stuck_frames,
-            # track observations: which racing line CSV, the distances ahead along it, offset scale
-            "track_csv": os.path.relpath(env.track.path), "LOOKAHEAD_DISTANCES": config.LOOKAHEAD_DISTANCES,
+            # track observations: which racing line CSV(s), the distances ahead along it, offset scale
+            "track_csv": [os.path.relpath(track.path) for track in env.tracks],
+            "LOOKAHEAD_DISTANCES": config.LOOKAHEAD_DISTANCES,
             "OFFSET_SCALE": config.OFFSET_SCALE,
         },
         "reward": {
@@ -354,7 +356,7 @@ def main():
     envs = []
     for i in range(N_ENVS):
         print(f"starting Dolphin {i}...", flush=True)
-        envs.append(MKWiiEnv(args.game, save_state=args.state[i % len(args.state)], speed=0, user_dir=f"{default_user_dir()}-train{i}"))
+        envs.append(MKWiiEnv(args.game, save_state=args.state, speed=0, user_dir=f"{default_user_dir()}-train{i}"))
     write_config(os.path.join(args.out, "config.json"), args, envs[0])
 
     pool = concurrent.futures.ThreadPoolExecutor(N_ENVS)
@@ -402,7 +404,8 @@ def main():
                     finish = info.get("finish_time")
                     row = episode_stats[i].row(lap_times(envs[i].game.lap_splits()), finish)
                     row.update(step=steps, wall_time_s=round(time.time() - start_time, 1), episode=episodes,
-                               env_id=i, why=info["why"], epsilon=round(epsilon, 4))
+                               env_id=i, track=os.path.splitext(os.path.basename(envs[i].track.path))[0],
+                               why=info["why"], epsilon=round(epsilon, 4))
                     episode_log.write(row)
                     # old print and log row:
                     # print(f"step {steps:>9,}  episode {episodes:>5}  progress {episode_progress[i]:.3f} laps  "

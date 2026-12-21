@@ -1,4 +1,7 @@
 import math
+import os
+import random
+import shutil
 import time
 
 from blueshell.dolphin import Dolphin
@@ -11,18 +14,30 @@ class MKWiiEnv:
 
     # def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, **dolphin_kwargs):
     # track_csv: track racing line CSV; by default tracks/<track>.csv for the save state's track
+    # save_state: one save state, or a list (one per track) to play a random one of them each episode
+    #   (a list needs the Linux pipe pad: the Windows pad can only load slot 1)
     def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, track_csv=None, **dolphin_kwargs):
         self.frame_skip = frame_skip
         self.max_frames = max_frames
         self.stuck_frames = stuck_frames    # quit after frames without progress
+        save_states = dolphin_kwargs.get("save_state") or []
+        if isinstance(save_states, str):
+            save_states = [save_states]
         if track_csv:
-            self.track = Track(track_csv)
-        elif dolphin_kwargs.get("save_state"):
-            self.track = Track.for_save_state(dolphin_kwargs["save_state"])
+            self.tracks = [Track(track_csv)]
+        elif save_states:
+            self.tracks = [Track.for_save_state(state) for state in save_states]
         else:
             raise ValueError("MKWiiEnv needs save_state or track_csv to load the track racing line")
+        self.track = self.tracks[0]   # the track being played this episode
 
+        # Dolphin copies the first save state into slot 1; the others go in slots 2, 3, ...
+        dolphin_kwargs["save_state"] = save_states[0] if save_states else None
         self.dolphin = Dolphin(iso, **dolphin_kwargs).start()
+        for slot, state in enumerate(save_states[1:], start=2):
+            game_id = os.path.splitext(os.path.basename(state))[0]   # RMCE01.s01 -> RMCE01
+            shutil.copyfile(state, os.path.join(self.dolphin.user_dir, "StateSaves", f"{game_id}.s{slot:02d}"))
+
         self.pad = self.dolphin.pad
         self.game = MKWii(self.dolphin.memory)
         self.pad.read_frame = self.game.frame    
@@ -157,7 +172,10 @@ class MKWiiEnv:
 
     def reset(self):
         self._release_everything()
-        self.pad.load_state()
+        # this episode's track: slot k holds the save state of self.tracks[k - 1]
+        slot = random.randint(1, len(self.tracks))
+        self.track = self.tracks[slot - 1]
+        self.pad.load_state(slot)
         self.track.reset()   # the kart jumped back to the start: find it on the racing line again
 
         state = self.game.state()
