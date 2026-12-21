@@ -1,0 +1,186 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='840' style='background:#111'>
+<text x='10' y='825' fill='#ddd' font-family='monospace'>mushroom_gorge model_50000: stuck </text>
+<line x1='586.9' y1='508.6' x2='679.1' y2='508.6' stroke='#555' stroke-width='1.5'/>
+<text x='586.9' y='508.6' fill='#888' font-family='monospace' font-size='11'>0</text>
+<line x1='573.3' y1='452.2' x2='682.4' y2='452.2' stroke='#555' stroke-width='1.5'/>
+<text x='573.3' y='452.2' fill='#888' font-family='monospace' font-size='11'>1</text>
+<line x1='566.2' y1='377.0' x2='685.8' y2='414.2' stroke='#555' stroke-width='1.5'/>
+<text x='566.2' y='377.0' fill='#888' font-family='monospace' font-size='11'>2</text>
+<line x1='559.0' y1='353.7' x2='693.4' y2='319.5' stroke='#555' stroke-width='1.5'/>
+<text x='559.0' y='353.7' fill='#888' font-family='monospace' font-size='11'>3</text>
+<line x1='546.7' y1='339.4' x2='654.1' y2='259.9' stroke='#555' stroke-width='1.5'/>
+<text x='546.7' y='339.4' fill='#888' font-family='monospace' font-size='11'>4</text>
+<line x1='514.2' y1='331.7' x2='580.1' y2='239.2' stroke='#555' stroke-width='1.5'/>
+<text x='514.2' y='331.7' fill='#888' font-family='monospace' font-size='11'>5</text>
+<line x1='499.4' y1='216.0' x2='577.6' y2='216.0' stroke='#555' stroke-width='1.5'/>
+<text x='499.4' y='216.0' fill='#888' font-family='monospace' font-size='11'>6</text>
+<line x1='499.4' y1='153.1' x2='588.0' y2='151.4' stroke='#555' stroke-width='1.5'/>
+<text x='499.4' y='153.1' fill='#888' font-family='monospace' font-size='11'>7</text>
+<line x1='497.7' y1='128.5' x2='583.9' y2='65.9' stroke='#555' stroke-width='1.5'/>
+<text x='497.7' y='128.5' fill='#888' font-family='monospace' font-size='11'>8</text>
+<line x1='484.2' y1='120.4' x2='473.6' y2='30.0' stroke='#555' stroke-width='1.5'/>
+<text x='484.2' y='120.4' fill='#888' font-family='monospace' font-size='11'>9</text>
+<line x1='441.5' y1='117.5' x2='411.1' y2='46.5' stroke='#555' stroke-width='1.5'/>
+<text x='441.5' y='117.5' fill='#888' font-family='monospace' font-size='11'>10</text>
+<line x1='387.0' y1='136.1' x2='358.2' y2='66.3' stroke='#555' stroke-width='1.5'/>
+<text x='387.0' y='136.1' fill='#888' font-family='monospace' font-size='11'>11</text>
+<line x1='334.1' y1='158.9' x2='306.2' y2='86.6' stroke='#555' stroke-width='1.5'/>
+<text x='334.1' y='158.9' fill='#888' font-family='monospace' font-size='11'>12</text>
+<line x1='280.9' y1='179.2' x2='253.8' y2='105.6' stroke='#555' stroke-width='1.5'/>
+<text x='280.9' y='179.2' fill='#888' font-family='monospace' font-size='11'>13</text>
+<line x1='234.4' y1='199.5' x2='207.3' y2='122.6' stroke='#555' stroke-width='1.5'/>
+<text x='234.4' y='199.5' fill='#888' font-family='monospace' font-size='11'>14</text>
+<line x1='461.8' y1='151.3' x2='397.9' y2='142.4' stroke='#555' stroke-width='1.5'/>
+<text x='461.8' y='151.3' fill='#888' font-family='monospace' font-size='11'>15</text>
+<line x1='470.6' y1='250.6' x2='391.2' y2='183.0' stroke='#555' stroke-width='1.5'/>
+<text x='470.6' y='250.6' fill='#888' font-family='monospace' font-size='11'>16</text>
+<line x1='397.5' y1='331.3' x2='377.1' y2='200.5' stroke='#555' stroke-width='1.5'/>
+<text x='397.5' y='331.3' fill='#888' font-family='monospace' font-size='11'>17</text>
+<line x1='304.6' y1='320.8' x2='332.9' y2='199.0' stroke='#555' stroke-width='1.5'/>
+<text x='304.6' y='320.8' fill='#888' font-family='monospace' font-size='11'>18</text>
+<line x1='245.8' y1='295.4' x2='280.0' y2='191.0' stroke='#555' stroke-width='1.5'/>
+<text x='245.8' y='295.4' fill='#888' font-family='monospace' font-size='11'>19</text>
+<line x1='210.3' y1='256.5' x2='230.2' y2='136.1' stroke='#555' stroke-width='1.5'/>
+<text x='210.3' y='256.5' fill='#888' font-family='monospace' font-size='11'>20</text>
+<line x1='191.3' y1='250.2' x2='171.0' y2='134.4' stroke='#555' stroke-width='1.5'/>
+<text x='191.3' y='250.2' fill='#888' font-family='monospace' font-size='11'>21</text>
+<line x1='167.7' y1='258.6' x2='35.2' y2='219.6' stroke='#555' stroke-width='1.5'/>
+<text x='167.7' y='258.6' fill='#888' font-family='monospace' font-size='11'>22</text>
+<line x1='191.5' y1='287.7' x2='30.0' y2='383.3' stroke='#555' stroke-width='1.5'/>
+<text x='191.5' y='287.7' fill='#888' font-family='monospace' font-size='11'>23</text>
+<line x1='226.4' y1='298.1' x2='127.4' y2='487.1' stroke='#555' stroke-width='1.5'/>
+<text x='226.4' y='298.1' fill='#888' font-family='monospace' font-size='11'>24</text>
+<line x1='310.6' y1='326.4' x2='182.8' y2='549.0' stroke='#555' stroke-width='1.5'/>
+<text x='310.6' y='326.4' fill='#888' font-family='monospace' font-size='11'>25</text>
+<line x1='367.5' y1='344.4' x2='208.2' y2='592.9' stroke='#555' stroke-width='1.5'/>
+<text x='367.5' y='344.4' fill='#888' font-family='monospace' font-size='11'>26</text>
+<line x1='439.8' y1='351.6' x2='243.7' y2='623.4' stroke='#555' stroke-width='1.5'/>
+<text x='439.8' y='351.6' fill='#888' font-family='monospace' font-size='11'>27</text>
+<line x1='488.4' y1='398.5' x2='290.6' y2='631.4' stroke='#555' stroke-width='1.5'/>
+<text x='488.4' y='398.5' fill='#888' font-family='monospace' font-size='11'>28</text>
+<line x1='528.5' y1='466.1' x2='348.5' y2='635.6' stroke='#555' stroke-width='1.5'/>
+<text x='528.5' y='466.1' fill='#888' font-family='monospace' font-size='11'>29</text>
+<line x1='569.5' y1='546.9' x2='422.5' y2='657.2' stroke='#555' stroke-width='1.5'/>
+<text x='569.5' y='546.9' fill='#888' font-family='monospace' font-size='11'>30</text>
+<line x1='570.8' y1='605.6' x2='455.4' y2='694.8' stroke='#555' stroke-width='1.5'/>
+<text x='570.8' y='605.6' fill='#888' font-family='monospace' font-size='11'>31</text>
+<line x1='575.4' y1='618.3' x2='569.1' y2='770.0' stroke='#555' stroke-width='1.5'/>
+<text x='575.4' y='618.3' fill='#888' font-family='monospace' font-size='11'>32</text>
+<line x1='587.3' y1='617.4' x2='694.6' y2='683.8' stroke='#555' stroke-width='1.5'/>
+<text x='587.3' y='617.4' fill='#888' font-family='monospace' font-size='11'>33</text>
+<line x1='594.9' y1='584.9' x2='698.0' y2='587.0' stroke='#555' stroke-width='1.5'/>
+<text x='594.9' y='584.9' fill='#888' font-family='monospace' font-size='11'>34</text>
+<line x1='595.7' y1='532.9' x2='687.9' y2='532.9' stroke='#555' stroke-width='1.5'/>
+<text x='595.7' y='532.9' fill='#888' font-family='monospace' font-size='11'>35</text>
+<line x1='619.2' y1='510.0' x2='619.3' y2='508.9' stroke='rgb(110,60,144)' stroke-width='3'/>
+<line x1='619.3' y1='508.9' x2='619.5' y2='506.9' stroke='rgb(172,60,82)' stroke-width='3'/>
+<line x1='619.5' y1='506.9' x2='619.8' y2='504.0' stroke='rgb(234,60,20)' stroke-width='3'/>
+<line x1='619.8' y1='504.0' x2='620.1' y2='500.2' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='620.1' y1='500.2' x2='620.2' y2='496.3' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='620.2' y1='496.3' x2='620.5' y2='492.4' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='620.5' y1='492.4' x2='620.9' y2='488.6' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='620.9' y1='488.6' x2='621.4' y2='484.7' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='621.4' y1='484.7' x2='621.9' y2='480.8' stroke='rgb(254,60,0)' stroke-width='3'/>
+<line x1='621.9' y1='480.8' x2='622.4' y2='477.0' stroke='rgb(253,60,1)' stroke-width='3'/>
+<line x1='622.4' y1='477.0' x2='622.9' y2='473.2' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='622.9' y1='473.2' x2='623.3' y2='469.3' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='623.3' y1='469.3' x2='623.8' y2='465.4' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='623.8' y1='465.4' x2='624.3' y2='461.6' stroke='rgb(254,60,0)' stroke-width='3'/>
+<line x1='624.3' y1='461.6' x2='624.8' y2='457.7' stroke='rgb(253,60,1)' stroke-width='3'/>
+<line x1='624.8' y1='457.7' x2='625.3' y2='453.9' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='625.3' y1='453.9' x2='625.7' y2='450.0' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='625.7' y1='450.0' x2='626.4' y2='446.2' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='626.4' y1='446.2' x2='627.2' y2='442.4' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='627.2' y1='442.4' x2='628.0' y2='438.6' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='628.0' y1='438.6' x2='628.8' y2='434.8' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='628.8' y1='434.8' x2='629.7' y2='431.0' stroke='rgb(248,60,6)' stroke-width='3'/>
+<line x1='629.7' y1='431.0' x2='630.5' y2='427.5' stroke='rgb(221,60,33)' stroke-width='3'/>
+<line x1='630.5' y1='427.5' x2='631.3' y2='424.4' stroke='rgb(195,60,59)' stroke-width='3'/>
+<line x1='631.3' y1='424.4' x2='632.0' y2='421.6' stroke='rgb(176,60,78)' stroke-width='3'/>
+<line x1='632.0' y1='421.6' x2='632.7' y2='419.1' stroke='rgb(172,60,82)' stroke-width='3'/>
+<line x1='632.7' y1='419.1' x2='633.4' y2='416.5' stroke='rgb(169,60,85)' stroke-width='3'/>
+<line x1='633.4' y1='416.5' x2='633.9' y2='414.0' stroke='rgb(166,60,88)' stroke-width='3'/>
+<line x1='633.9' y1='414.0' x2='634.3' y2='411.5' stroke='rgb(163,60,91)' stroke-width='3'/>
+<line x1='634.3' y1='411.5' x2='634.6' y2='409.1' stroke='rgb(162,60,92)' stroke-width='3'/>
+<line x1='634.6' y1='409.1' x2='634.8' y2='406.6' stroke='rgb(160,60,94)' stroke-width='3'/>
+<line x1='634.8' y1='406.6' x2='634.9' y2='404.2' stroke='rgb(159,60,95)' stroke-width='3'/>
+<line x1='634.9' y1='404.2' x2='634.8' y2='401.8' stroke='rgb(158,60,96)' stroke-width='3'/>
+<line x1='634.8' y1='401.8' x2='634.7' y2='399.4' stroke='rgb(157,60,97)' stroke-width='3'/>
+<line x1='634.7' y1='399.4' x2='634.4' y2='397.0' stroke='rgb(157,60,97)' stroke-width='3'/>
+<line x1='634.4' y1='397.0' x2='634.0' y2='394.7' stroke='rgb(142,60,112)' stroke-width='3'/>
+<line x1='634.0' y1='394.7' x2='633.6' y2='392.6' stroke='rgb(128,60,126)' stroke-width='3'/>
+<line x1='633.6' y1='392.6' x2='633.1' y2='390.8' stroke='rgb(116,60,138)' stroke-width='3'/>
+<line x1='633.1' y1='390.8' x2='632.6' y2='389.2' stroke='rgb(106,60,148)' stroke-width='3'/>
+<line x1='632.6' y1='389.2' x2='632.1' y2='387.6' stroke='rgb(110,60,144)' stroke-width='3'/>
+<line x1='632.1' y1='387.6' x2='631.6' y2='386.0' stroke='rgb(114,60,140)' stroke-width='3'/>
+<line x1='631.6' y1='386.0' x2='630.9' y2='384.3' stroke='rgb(118,60,136)' stroke-width='3'/>
+<line x1='630.9' y1='384.3' x2='630.1' y2='382.6' stroke='rgb(166,60,88)' stroke-width='3'/>
+<line x1='630.1' y1='382.6' x2='628.9' y2='380.1' stroke='rgb(181,60,73)' stroke-width='3'/>
+<line x1='628.9' y1='380.1' x2='627.7' y2='377.6' stroke='rgb(181,60,73)' stroke-width='3'/>
+<line x1='627.7' y1='377.6' x2='626.5' y2='375.2' stroke='rgb(180,60,74)' stroke-width='3'/>
+<line x1='626.5' y1='375.2' x2='625.2' y2='372.5' stroke='rgb(226,60,28)' stroke-width='3'/>
+<line x1='625.2' y1='372.5' x2='623.6' y2='369.2' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='623.6' y1='369.2' x2='621.9' y2='365.7' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='621.9' y1='365.7' x2='620.3' y2='362.1' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='620.3' y1='362.1' x2='618.8' y2='358.5' stroke='rgb(255,60,0)' stroke-width='3'/>
+<line x1='618.8' y1='358.5' x2='617.3' y2='354.9' stroke='rgb(254,60,0)' stroke-width='3'/>
+<line x1='617.3' y1='354.9' x2='615.8' y2='351.4' stroke='rgb(253,60,1)' stroke-width='3'/>
+<line x1='615.8' y1='351.4' x2='614.3' y2='347.8' stroke='rgb(252,60,2)' stroke-width='3'/>
+<line x1='614.3' y1='347.8' x2='612.9' y2='344.3' stroke='rgb(251,60,3)' stroke-width='3'/>
+<line x1='612.9' y1='344.3' x2='611.4' y2='340.8' stroke='rgb(250,60,4)' stroke-width='3'/>
+<line x1='611.4' y1='340.8' x2='609.9' y2='337.2' stroke='rgb(249,60,5)' stroke-width='3'/>
+<line x1='609.9' y1='337.2' x2='608.4' y2='333.7' stroke='rgb(248,60,6)' stroke-width='3'/>
+<line x1='608.4' y1='333.7' x2='607.0' y2='330.3' stroke='rgb(247,60,7)' stroke-width='3'/>
+<line x1='607.0' y1='330.3' x2='605.5' y2='326.8' stroke='rgb(246,60,8)' stroke-width='3'/>
+<line x1='605.5' y1='326.8' x2='604.1' y2='323.4' stroke='rgb(245,60,9)' stroke-width='3'/>
+<line x1='604.1' y1='323.4' x2='602.7' y2='320.0' stroke='rgb(220,60,34)' stroke-width='3'/>
+<line x1='602.7' y1='320.0' x2='601.5' y2='317.2' stroke='rgb(178,60,76)' stroke-width='3'/>
+<line x1='601.5' y1='317.2' x2='600.5' y2='314.8' stroke='rgb(145,60,109)' stroke-width='3'/>
+<line x1='600.5' y1='314.8' x2='599.7' y2='312.9' stroke='rgb(117,60,137)' stroke-width='3'/>
+<line x1='599.7' y1='312.9' x2='599.1' y2='311.4' stroke='rgb(95,60,159)' stroke-width='3'/>
+<line x1='599.1' y1='311.4' x2='598.6' y2='310.2' stroke='rgb(77,60,177)' stroke-width='3'/>
+<line x1='598.6' y1='310.2' x2='598.2' y2='309.2' stroke='rgb(62,60,192)' stroke-width='3'/>
+<line x1='598.2' y1='309.2' x2='597.8' y2='308.3' stroke='rgb(50,60,204)' stroke-width='3'/>
+<line x1='597.8' y1='308.3' x2='597.6' y2='307.7' stroke='rgb(41,60,213)' stroke-width='3'/>
+<line x1='597.6' y1='307.7' x2='597.3' y2='307.1' stroke='rgb(33,60,221)' stroke-width='3'/>
+<line x1='597.3' y1='307.1' x2='597.2' y2='306.7' stroke='rgb(27,60,227)' stroke-width='3'/>
+<line x1='597.2' y1='306.7' x2='597.0' y2='306.3' stroke='rgb(22,60,232)' stroke-width='3'/>
+<line x1='597.0' y1='306.3' x2='596.9' y2='306.0' stroke='rgb(17,60,237)' stroke-width='3'/>
+<line x1='596.9' y1='306.0' x2='596.8' y2='305.8' stroke='rgb(14,60,240)' stroke-width='3'/>
+<line x1='596.8' y1='305.8' x2='596.7' y2='305.6' stroke='rgb(11,60,243)' stroke-width='3'/>
+<line x1='596.7' y1='305.6' x2='596.7' y2='305.5' stroke='rgb(9,60,245)' stroke-width='3'/>
+<line x1='596.7' y1='305.5' x2='596.6' y2='305.4' stroke='rgb(7,60,247)' stroke-width='3'/>
+<line x1='596.6' y1='305.4' x2='596.6' y2='305.3' stroke='rgb(6,60,248)' stroke-width='3'/>
+<line x1='596.6' y1='305.3' x2='596.5' y2='305.2' stroke='rgb(5,60,249)' stroke-width='3'/>
+<line x1='596.5' y1='305.2' x2='596.5' y2='305.1' stroke='rgb(4,60,250)' stroke-width='3'/>
+<line x1='596.5' y1='305.1' x2='596.5' y2='305.1' stroke='rgb(3,60,251)' stroke-width='3'/>
+<line x1='596.5' y1='305.1' x2='596.5' y2='305.1' stroke='rgb(2,60,252)' stroke-width='3'/>
+<line x1='596.5' y1='305.1' x2='596.5' y2='305.0' stroke='rgb(2,60,252)' stroke-width='3'/>
+<line x1='596.5' y1='305.0' x2='596.5' y2='305.0' stroke='rgb(1,60,253)' stroke-width='3'/>
+<line x1='596.5' y1='305.0' x2='596.5' y2='305.0' stroke='rgb(1,60,253)' stroke-width='3'/>
+<line x1='596.5' y1='305.0' x2='596.5' y2='305.0' stroke='rgb(1,60,253)' stroke-width='3'/>
+<line x1='596.5' y1='305.0' x2='596.5' y2='305.0' stroke='rgb(0,60,254)' stroke-width='3'/>
+<line x1='596.5' y1='305.0' x2='596.5' y2='304.9' stroke='rgb(0,60,254)' stroke-width='3'/>
+<line x1='596.5' y1='304.9' x2='596.5' y2='304.9' stroke='rgb(0,60,254)' stroke-width='3'/>
+<line x1='596.5' y1='304.9' x2='596.5' y2='304.9' stroke='rgb(0,60,254)' stroke-width='3'/>
+<line x1='596.5' y1='304.9' x2='596.5' y2='304.9' stroke='rgb(0,60,254)' stroke-width='3'/>
+<line x1='596.5' y1='304.9' x2='596.5' y2='304.9' stroke='rgb(0,60,254)' stroke-width='3'/>
+<line x1='596.5' y1='304.9' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<line x1='614.8' y1='430.2' x2='614.8' y2='430.2' stroke='rgb(0,60,255)' stroke-width='3'/>
+<circle cx='633.9' cy='414.0' r='2.5' fill='#f33'/>
+<circle cx='634.3' cy='411.5' r='2.5' fill='#f33'/>
+<circle cx='621.9' cy='365.7' r='2.5' fill='#f33'/>
+</svg>

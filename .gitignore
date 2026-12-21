@@ -14,4 +14,5 @@ model_weights/
 track_files/
 slurm/*
 !slurm/eval_reward_progress.sbatch
+!slurm/record_vision.sbatch
 local/

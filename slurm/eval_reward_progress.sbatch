@@ -11,8 +11,8 @@ set -euo pipefail
 REPO=${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 cd "$REPO"
 RUN_DIR=${RUN_DIR:-runs/luigi-vision-20261221-140824-2146817}
-STEP=${STEP:-50000}
-EPISODES=${EPISODES:-10}
+STEP=${STEP:-104297}
+EPISODES=${EPISODES:-1}
 OUTPUT_DIR=${OUTPUT_DIR:-$RUN_DIR/eval-model-$STEP-scatter}
 VISION_DEVICE=${VISION_DEVICE:-cpu}
 export BLUESHELL_USER_DIR="${TMPDIR:-/tmp}/blueshell-${USER}-${SLURM_JOB_ID:-$$}-scatter"

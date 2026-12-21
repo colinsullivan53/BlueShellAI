@@ -1,0 +1,247 @@
+{
+ "started": "2026-12-21 14:08:33",
+ "game": "/common/home/axz4/Documents/CS530/BlueShellAI/RMCE01.wbfs",
+ "save_state": "/common/home/axz4/Documents/CS530/BlueShellAI/track_files/luigi_circuit/go/RMCE01.s01",
+ "seed": 0,
+ "initial_weights": "/common/home/axz4/Documents/CS530/BlueShellAI/model_weights/latest.pt",
+ "latest_weights": "/common/home/axz4/Documents/CS530/BlueShellAI/model_weights/latest.pt",
+ "total_steps": 300000,
+ "max_seconds": 32400.0,
+ "hyperparameters": {
+  "N_ENVS": 1,
+  "GAMMA": 0.99,
+  "N_STEP": 3,
+  "BATCH_SIZE": 256,
+  "LEARNING_RATE": 0.0001,
+  "REPLAY_SIZE": 100000,
+  "LEARNING_STARTS": 10000,
+  "TARGET_UPDATE_EVERY": 2000,
+  "EPSILON_END": 0.05,
+  "EPSILON_DECAY_STEPS": 500000,
+  "SAVE_EVERY": 50000,
+  "STATS_EVERY": 1000
+ },
+ "network": "QNetwork(\n  (shared): Sequential(\n    (0): Linear(in_features=98, out_features=256, bias=True)\n    (1): ReLU()\n    (2): Linear(in_features=256, out_features=256, bias=True)\n    (3): ReLU()\n  )\n  (value): Linear(in_features=256, out_features=1, bias=True)\n  (advantage): Linear(in_features=256, out_features=13, bias=True)\n)",
+ "environment": {
+  "frame_skip": 4,
+  "max_frames": 10800,
+  "stuck_frames": 180,
+  "track_csv": "tracks/luigi_circuit.csv",
+  "TRACK_LOOKAHEAD": 4,
+  "CHECKPOINT_DIST_SCALE": 10000
+ },
+ "reward": {
+  "REWARD_PER_LAP": 100,
+  "STEP_PENALTY": 0.05,
+  "FINISH_PAR": 150,
+  "WRONG_WAY_PENALTY": 0.01
+ },
+ "actions": [
+  {
+   "name": "act_A_+0.0",
+   "buttons": [
+    "A"
+   ],
+   "stick_x": 0.0
+  },
+  {
+   "name": "act_A_-1.0",
+   "buttons": [
+    "A"
+   ],
+   "stick_x": -1.0
+  },
+  {
+   "name": "act_A_+1.0",
+   "buttons": [
+    "A"
+   ],
+   "stick_x": 1.0
+  },
+  {
+   "name": "act_AR_-1.0",
+   "buttons": [
+    "A",
+    "R"
+   ],
+   "stick_x": -1.0
+  },
+  {
+   "name": "act_AR_+1.0",
+   "buttons": [
+    "A",
+    "R"
+   ],
+   "stick_x": 1.0
+  },
+  {
+   "name": "act_AL_+0.0",
+   "buttons": [
+    "A",
+    "L"
+   ],
+   "stick_x": 0.0
+  },
+  {
+   "name": "act_A_-0.5",
+   "buttons": [
+    "A"
+   ],
+   "stick_x": -0.5
+  },
+  {
+   "name": "act_A_+0.5",
+   "buttons": [
+    "A"
+   ],
+   "stick_x": 0.5
+  },
+  {
+   "name": "act_AR_+0.0",
+   "buttons": [
+    "A",
+    "R"
+   ],
+   "stick_x": 0.0
+  },
+  {
+   "name": "act_none_+0.0",
+   "buttons": [],
+   "stick_x": 0.0
+  },
+  {
+   "name": "act_none_-1.0",
+   "buttons": [],
+   "stick_x": -1.0
+  },
+  {
+   "name": "act_none_+1.0",
+   "buttons": [],
+   "stick_x": 1.0
+  },
+  {
+   "name": "act_B_+0.0",
+   "buttons": [
+    "B"
+   ],
+   "stick_x": 0.0
+  }
+ ],
+ "observations": [
+  "speed",
+  "v_forward",
+  "v_side",
+  "vy",
+  "offroad",
+  "airborne",
+  "drift_state",
+  "mt_charge",
+  "mt_boost",
+  "mushroom_boost",
+  "wrong_way",
+  "items",
+  "cp1_dist",
+  "cp1_angle",
+  "cp2_dist",
+  "cp2_angle",
+  "cp3_dist",
+  "cp3_angle",
+  "cp4_dist",
+  "cp4_angle",
+  "pixel_gray_0_0",
+  "pixel_gray_0_1",
+  "pixel_gray_0_2",
+  "pixel_gray_0_3",
+  "pixel_gray_0_4",
+  "pixel_gray_0_5",
+  "pixel_gray_0_6",
+  "pixel_gray_0_7",
+  "pixel_gray_1_0",
+  "pixel_gray_1_1",
+  "pixel_gray_1_2",
+  "pixel_gray_1_3",
+  "pixel_gray_1_4",
+  "pixel_gray_1_5",
+  "pixel_gray_1_6",
+  "pixel_gray_1_7",
+  "pixel_gray_2_0",
+  "pixel_gray_2_1",
+  "pixel_gray_2_2",
+  "pixel_gray_2_3",
+  "pixel_gray_2_4",
+  "pixel_gray_2_5",
+  "pixel_gray_2_6",
+  "pixel_gray_2_7",
+  "pixel_gray_3_0",
+  "pixel_gray_3_1",
+  "pixel_gray_3_2",
+  "pixel_gray_3_3",
+  "pixel_gray_3_4",
+  "pixel_gray_3_5",
+  "pixel_gray_3_6",
+  "pixel_gray_3_7",
+  "pixel_gray_4_0",
+  "pixel_gray_4_1",
+  "pixel_gray_4_2",
+  "pixel_gray_4_3",
+  "pixel_gray_4_4",
+  "pixel_gray_4_5",
+  "pixel_gray_4_6",
+  "pixel_gray_4_7",
+  "pixel_gray_5_0",
+  "pixel_gray_5_1",
+  "pixel_gray_5_2",
+  "pixel_gray_5_3",
+  "pixel_gray_5_4",
+  "pixel_gray_5_5",
+  "pixel_gray_5_6",
+  "pixel_gray_5_7",
+  "yolo_c0_confidence",
+  "yolo_c0_x",
+  "yolo_c0_y",
+  "yolo_c0_width",
+  "yolo_c0_height",
+  "yolo_c1_confidence",
+  "yolo_c1_x",
+  "yolo_c1_y",
+  "yolo_c1_width",
+  "yolo_c1_height",
+  "yolo_c2_confidence",
+  "yolo_c2_x",
+  "yolo_c2_y",
+  "yolo_c2_width",
+  "yolo_c2_height",
+  "yolo_c3_confidence",
+  "yolo_c3_x",
+  "yolo_c3_y",
+  "yolo_c3_width",
+  "yolo_c3_height",
+  "yolo_c5_confidence",
+  "yolo_c5_x",
+  "yolo_c5_y",
+  "yolo_c5_width",
+  "yolo_c5_height",
+  "yolo_c7_confidence",
+  "yolo_c7_x",
+  "yolo_c7_y",
+  "yolo_c7_width",
+  "yolo_c7_height"
+ ],
+ "vision": {
+  "type": "yolo11",
+  "weights": "vision_yolo.pt",
+  "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "device": "cpu",
+  "backend": "Vulkan",
+  "imgsz": 320,
+  "capture_lag_frames_approx": 1,
+  "ultralytics_version": "8.4.251"
+ },
+ "git": {
+  "commit": "d095dfcdab550e457a254f0192b0127e1853012f",
+  "dirty": true
+ },
+ "host": "ilab1.cs.rutgers.edu",
+ "slurm_job_id": "2094312",
+ "torch": "2.16.0+cu132"
+}
