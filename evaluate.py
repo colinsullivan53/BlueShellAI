@@ -88,12 +88,16 @@ def main():
                         help="track names (default: every track with a save state in track_files/ and a CSV in tracks/)")
     parser.add_argument("--start", default="go", help="save state folder inside each track: go or countdown")
     parser.add_argument("--every", type=int, default=1, help="evaluate every Nth checkpoint (last always included)")
+    parser.add_argument("--checkpoint", type=int, help="evaluate only model_<step>.pt for this training step")
+    parser.add_argument("--output-dir", help="directory for evaluation CSV and traces (default: run directory)")
     parser.add_argument("--episodes", type=int, default=1,
                         help="episodes per (track, checkpoint); greedy + same save state should repeat "
                              "exactly, so run 2 once to confirm and then use 1")
     parser.add_argument("--vision-device", default="cpu", help="YOLO inference device for visual checkpoints")
     parser.add_argument("--max-frames", type=int, default=60 * 180, help="maximum frames per episode")
     args = parser.parse_args()
+    if args.every < 1 or args.episodes < 1 or args.max_frames < 1:
+        parser.error("--every, --episodes and --max-frames must be positive")
     torch.set_num_threads(2)
 
     # tracks = args.tracks or sorted(
@@ -107,7 +111,15 @@ def main():
             print(f"skipping {name}: no checkpoint CSV at tracks/{name}.csv", flush=True)
         else:
             tracks.append(name)
-    models = checkpoints(args.run_dir, args.every)
+    if not tracks:
+        raise SystemExit("no tracks have both the requested save state and checkpoint CSV")
+    if args.checkpoint is not None:
+        path = os.path.join(args.run_dir, f"model_{args.checkpoint}.pt")
+        if not os.path.isfile(path):
+            raise SystemExit(f"checkpoint not found: {path}")
+        models = [(args.checkpoint, path)]
+    else:
+        models = checkpoints(args.run_dir, args.every)
     if not models:
         raise SystemExit(f"no model_*.pt in {args.run_dir}")
 
@@ -133,10 +145,12 @@ def main():
                              f"  run:  {run_config.get('observations')}\n  code: {obs_names}\n"
                              f"Check out the commit in its config.json (git.commit) to evaluate it.")
 
-    out_csv = os.path.join(args.run_dir, "eval.csv")
+    output_dir = args.output_dir or args.run_dir
+    os.makedirs(output_dir, exist_ok=True)
+    out_csv = os.path.join(output_dir, "eval.csv")
     done = already_done(out_csv)
     log = CsvLog(out_csv, EVAL_COLUMNS)
-    trace_dir = os.path.join(args.run_dir, "eval_traces")
+    trace_dir = os.path.join(output_dir, "eval_traces")
     os.makedirs(trace_dir, exist_ok=True)
     print(f"{len(models)} checkpoints x {len(tracks)} tracks x {args.episodes} episodes -> {out_csv}", flush=True)
 

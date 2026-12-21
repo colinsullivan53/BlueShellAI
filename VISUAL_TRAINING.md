@@ -85,6 +85,12 @@ Each run contains `config.json`, numbered checkpoints, `latest.pt`, `log.csv`, `
 
 The evaluation chart labels Luigi as trained and other tracks as unseen. Finish times include finished races only; finish and error rates include all evaluation episodes. Multiple episodes start from the same save state and are not independent track samples. This is one seed and is a preliminary generalization comparison, not proof of generalization or evidence that vision improves performance; compare multiple seeds and a state-only baseline for stronger conclusions.
 
+## Reward versus progress scatter
+
+Submit `slurm/eval_reward_progress.sbatch` from the repository root to evaluate the 50,000-step checkpoint in `runs/luigi-vision-20261221-140824-2146817`, with 10 greedy episodes for every track that has both a `go` save state and a checkpoint CSV. The GPU is used for Dolphin's visual renderer; YOLO uses CPU by default. Override `RUN_DIR`, `STEP`, `EPISODES`, `TRACKS`, `OUTPUT_DIR`, or `VISION_DEVICE` in the job environment. Evaluation writes a resumable `eval.csv`, traces, and `reward_vs_progress.png` under `RUN_DIR/eval-model-STEP-scatter/`, separately from any ongoing training evaluation. Do not run two jobs against the same output directory at once.
+
+The scatter has one point per recorded episode: progress in laps on the horizontal axis and undiscounted episode reward on the vertical axis, with colors identifying tracks. Greedy episodes all start from the same save state, so repeated results may overlap and are not independent samples. The log reports counts and errors per track. Tracks without either required input are skipped, not evaluated.
+
 ## Repeatable tests
 
 After installing the game, save state, Python dependencies, pretrained weights, and patched Dolphin, run:

@@ -13,4 +13,5 @@ model_weights/
 .venv/
 track_files/
 slurm/*
+!slurm/eval_reward_progress.sbatch
 local/
