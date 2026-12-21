@@ -417,6 +417,23 @@ def main():
     def save(name):
         torch.save(q1.state_dict(), os.path.join(args.out, name))
 
+    def flush_stats():
+        nonlocal window_start
+        if not window:
+            return
+        loss, td_error, mean_q, _, grad_norm = np.mean(window, axis=0)
+        now = time.time()
+        stats_log.write({
+            "step": steps, "wall_time_s": round(now - start_time, 1), "updates": updates,
+            "episodes": episodes, "epsilon": round(max(EPSILON_END, 1.0 - steps / EPSILON_DECAY_STEPS), 4),
+            "loss": round(loss, 5), "td_error": round(td_error, 5),
+            "mean_q": round(mean_q, 4), "max_q": round(max(w[3] for w in window), 4),
+            "grad_norm": round(grad_norm, 4), "replay_size": replay.count,
+            "steps_per_s": round((steps - window_start[1]) / max(now - window_start[0], 1e-9), 1),
+        })
+        window.clear()
+        window_start = (now, steps)
+
     try:
         while steps < args.steps:
             epsilon = max(EPSILON_END, 1.0 - steps / EPSILON_DECAY_STEPS)
@@ -468,29 +485,22 @@ def main():
                     q2.load_state_dict(q1.state_dict())
 
                 if len(window) == STATS_EVERY:
-                    loss, td_error, mean_q, _, grad_norm = np.mean(window, axis=0)
-                    now = time.time()
-                    stats_log.write({
-                        "step": steps, "wall_time_s": round(now - start_time, 1), "updates": updates,
-                        "episodes": episodes, "epsilon": round(epsilon, 4),
-                        "loss": round(loss, 5), "td_error": round(td_error, 5),
-                        "mean_q": round(mean_q, 4), "max_q": round(max(w[3] for w in window), 4),
-                        "grad_norm": round(grad_norm, 4), "replay_size": replay.count,
-                        "steps_per_s": round((steps - window_start[1]) / (now - window_start[0]), 1),
-                    })
-                    window = []
-                    window_start = (now, steps)
+                    flush_stats()
 
             if steps >= next_save:
-                save(f"model_{next_save}.pt")
+                save(f"model_{steps}.pt")
                 save("latest.pt")
-                print(f"saved model_{next_save}.pt", flush=True)
-                next_save += args.save_every
+                print(f"saved model_{steps}.pt", flush=True)
+                next_save = (steps // args.save_every + 1) * args.save_every
 
     except KeyboardInterrupt:
         print("Training Manually Ended", flush=True)
+        raise
     finally:
+        flush_stats()
         save("latest.pt")
+        if steps > 0:
+            save(f"model_{steps}.pt")
         pool.shutdown(wait=True)
         for env in envs:
             env.close()
@@ -498,7 +508,6 @@ def main():
         episode_log.close()
         stats_log.close()
         print(f"done: {steps:,} steps, {episodes} episodes. Models in {args.out}/", flush=True)
-
 
 if __name__ == "__main__":
     main()

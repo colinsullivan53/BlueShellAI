@@ -64,6 +64,23 @@ Training copies the YOLO weights into the run directory and records their SHA-25
 
 `play.py` loads `latest.pt` or another checkpoint. `evaluate.py` evaluates numbered `model_*.pt` checkpoints, not `latest.pt`. Both accept `--vision-device`; their `--max-frames` option limits episode length for short tests. Changing that limit also changes the resulting evaluation, so use the same setting for comparisons.
 
+## Luigi training and cross-track experiment
+
+Install the plotting dependency in the same environment as the vision dependencies, then run the experiment when ready:
+
+```bash
+python -m pip install -r requirements-plot.txt
+bash linux/train_visual_luigi.sh
+```
+
+The script trains a new visual agent on Luigi Circuit, then evaluates its numbered checkpoints greedily on Luigi and every other track that has both a save state for the chosen start and a checkpoint CSV. It requires at least one such unseen track and prints which tracks are skipped. It refuses to overwrite an existing run. Training and evaluation can take a long time: visual inference and PNG capture are much slower than state-only training.
+
+Defaults are `STEPS=300000`, `ENVS=1`, `REPLAY_SIZE=100000`, `SAVE_EVERY=50000`, `START=go`, `SEED=0`, `EPISODES=3`, and `EVAL_EVERY=1`. All are environment-variable overrides, along with `PYTHON`, `GAME`, `RUN_DIR`, `VISION_DEVICE`, `VISION_BACKEND`, `YOLO_WEIGHTS`, and `EVAL_MAX_FRAMES`. Set `TRACKS="mario_circuit mushroom_gorge"` to choose unseen tracks explicitly; Luigi is always included. For example, `VISION_DEVICE=0` runs YOLO on CUDA device 0. The output shows the actual Dolphin user directory for use with the visual monitor's `--user-dir`.
+
+Each run contains `config.json`, numbered checkpoints, `latest.pt`, `log.csv`, `train_stats.csv`, `eval.csv`, and evaluation traces. Its `plots/` directory contains `training_loss.png` (loss, TD error, Q-values, gradient norms), `training_episodes.png`, and `generalization.png` (per-track progress, return, finish rate/time, speed, off-road fraction, and error rate). Loss is logged after the 10,000-transition warmup; final partial statistics and the final numbered checkpoint are saved when training ends. The script makes training plots before evaluation, then updates them after evaluation. If evaluation fails, it plots whatever rows were recorded and exits with an error. Plots can also be regenerated with `python plots/plot_experiment.py RUN_DIR`.
+
+The evaluation chart labels Luigi as trained and other tracks as unseen. Finish times include finished races only; finish and error rates include all evaluation episodes. Multiple episodes start from the same save state and are not independent track samples. This is one seed and is a preliminary generalization comparison, not proof of generalization or evidence that vision improves performance; compare multiple seeds and a state-only baseline for stronger conclusions.
+
 ## Repeatable tests
 
 After installing the game, save state, Python dependencies, pretrained weights, and patched Dolphin, run:

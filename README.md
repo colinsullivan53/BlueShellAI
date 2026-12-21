@@ -91,7 +91,7 @@ The first visual run downloads the pretrained `yolo11n.pt` if it is not already 
 
 This mode uses headless Vulkan rather than the Null backend: it requires a working Vulkan device and can be much slower and use more memory than the original training. The GUI build is not needed. Each step requests a screenshot near the end of the frame skip and waits for PNG encoding; because Dolphin flushes at a later boundary, the image can lag the RAM state by approximately one frame. Reset advances two extra frames for the first image. `--vision-device 0` selects a CUDA device for YOLO (default: CPU); `--vision-backend` changes the Dolphin backend if supported. Start with one emulator, then increase `--envs` or `--replay-size` as resources permit. The short example produces `latest.pt`; `evaluate.py` evaluates numbered `model_*.pt` checkpoints, saved every 50,000 steps. Visual checkpoints currently cannot be used with `--watch`.
 
-See [VISUAL_TRAINING.md](VISUAL_TRAINING.md) for the architecture, limitations, a live frame monitor, and the isolated training smoke tests in `linux/test_training.sh`.
+See [VISUAL_TRAINING.md](VISUAL_TRAINING.md) for the architecture, live frame monitor, Luigi training and cross-track experiment, and isolated smoke tests.
 
 `evaluate.py` runs every `model_<step>.pt` greedily on every track that has a save state and a checkpoint CSV, and writes `eval.csv` (marking which track was trained on), for clean learning curves and generalisation comparisons:
 
