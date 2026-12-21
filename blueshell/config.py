@@ -181,9 +181,9 @@ MT_BONUS = 0
 #     "wrong_way", "items",
 # ]
 
-# track observations: distance + angle to the next TRACK_LOOKAHEAD track checkpoints (tracks/<track>.csv)
-TRACK_LOOKAHEAD = 4
-CHECKPOINT_DIST_SCALE = 10000   # world units; track checkpoints are ~4,000-10,000 apart
+# track observations: the racing line (tracks/<track>.csv) at fixed distances ahead of the kart
+LOOKAHEAD_DISTANCES = [1500, 3000, 6000, 12000, 24000]   # world units along the line; full speed is ~5,000 units/s
+OFFSET_SCALE = 3000             # world units
 
 # order matches MKWiiEnv._observe(). Everything is relative to the kart, so it means the same on any track.
 OBSERVATIONS = [
@@ -192,6 +192,6 @@ OBSERVATIONS = [
     "offroad", "airborne",
     "drift_state", "mt_charge", "mt_boost", "mushroom_boost",
     "wrong_way", "items",
-] + [f"cp{i}_{part}" for i in range(1, TRACK_LOOKAHEAD + 1) for part in ("dist", "angle")]
-# cpN_dist: distance to the middle of the Nth checkpoint line ahead / CHECKPOINT_DIST_SCALE
-# cpN_angle: angle to it / pi, in [-1, 1]; 0 = straight ahead, positive = left, negative = right
+] + [f"route{d}_angle" for d in LOOKAHEAD_DISTANCES] + ["route_offset"]
+# routeD_angle: angle to the racing line D units further along it / pi, in [-1, 1]; 0 = straight ahead, positive = left
+# route_offset: kart's sideways distance from the line / OFFSET_SCALE, clipped to [-1, 1]; positive = left of it

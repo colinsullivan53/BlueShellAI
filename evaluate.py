@@ -31,7 +31,7 @@ from train import ACTIONS, CsvLog, QNetwork, action_name, lap_times
 EVAL_COLUMNS = [
     "step",            # training steps of the checkpoint (model_<step>.pt)
     # "track_files",           # track folder w/ game files name under tracks/
-    "track",           # track name: save states in track_files/<track>/, checkpoint CSV at tracks/<track>.csv
+    "track",           # track name: save states in track_files/<track>/, racing line CSV at tracks/<track>.csv
     "trained_on",      # 1 if this is the track the run trained on, else 0 (unseen track)
     "episode",         # repeat index for this (track, checkpoint), from 0
     "why",             # how it ended: finished / stuck / timeout / error
@@ -96,13 +96,13 @@ def main():
 
     # tracks = args.tracks or sorted(
     #     name for name in os.listdir("tracks") if os.path.exists(os.path.join("tracks", name, args.start, "RMCE01.s01")))
-    # a track needs its save state (track_files/<track>/<start>/RMCE01.s01) and its checkpoint CSV (tracks/<track>.csv)
+    # a track needs its save state (track_files/<track>/<start>/RMCE01.s01) and its racing line CSV (tracks/<track>.csv)
     tracks = []
     for name in args.tracks or sorted(os.listdir(TRACK_FILES_DIR)):
         if not os.path.exists(os.path.join(TRACK_FILES_DIR, name, args.start, "RMCE01.s01")):
             print(f"skipping {name}: no save state in track_files/{name}/{args.start}/", flush=True)
         elif not os.path.exists(csv_path(name)):
-            print(f"skipping {name}: no checkpoint CSV at tracks/{name}.csv", flush=True)
+            print(f"skipping {name}: no racing line CSV at tracks/{name}.csv", flush=True)
         else:
             tracks.append(name)
     models = checkpoints(args.run_dir, args.every)

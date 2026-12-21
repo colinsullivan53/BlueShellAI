@@ -10,7 +10,7 @@ class MKWiiEnv:
     n_actions = len(config.ACTIONS)
 
     # def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, **dolphin_kwargs):
-    # track_csv: track checkpoint CSV; by default tracks/<track>.csv for the save state's track
+    # track_csv: track racing line CSV; by default tracks/<track>.csv for the save state's track
     def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, track_csv=None, **dolphin_kwargs):
         self.frame_skip = frame_skip
         self.max_frames = max_frames
@@ -20,7 +20,7 @@ class MKWiiEnv:
         elif dolphin_kwargs.get("save_state"):
             self.track = Track.for_save_state(dolphin_kwargs["save_state"])
         else:
-            raise ValueError("MKWiiEnv needs save_state or track_csv to load the track checkpoints")
+            raise ValueError("MKWiiEnv needs save_state or track_csv to load the track racing line")
 
         self.dolphin = Dolphin(iso, **dolphin_kwargs).start()
         self.pad = self.dolphin.pad
@@ -62,10 +62,10 @@ class MKWiiEnv:
         v_forward = (vx * fx + vz * fz) / norm
         v_side = (vx * fz - vz * fx) / norm
 
-        # distance + angle to the next few track checkpoints, from the CSV and the game's checkpoint id
-        track_features = []
-        for distance, angle in self.track.lookahead(state["checkpoint"], x, z, fx, fz, config.TRACK_LOOKAHEAD):
-            track_features += [distance / config.CHECKPOINT_DIST_SCALE, angle / math.pi]   # angle in [-1, 1], + = left
+        # angles to the racing line at fixed distances ahead, and how far the kart is to the side of it
+        angles, offset = self.track.lookahead(state["pos"], fx, fz, config.LOOKAHEAD_DISTANCES)
+        track_features = [angle / math.pi for angle in angles]   # [-1, 1], + = left
+        track_features.append(max(-1.0, min(1.0, offset / config.OFFSET_SCALE)))
 
         return [
             state["speed"] / 100,
@@ -158,6 +158,7 @@ class MKWiiEnv:
     def reset(self):
         self._release_everything()
         self.pad.load_state()
+        self.track.reset()   # the kart jumped back to the start: find it on the racing line again
 
         state = self.game.state()
         if state is None:

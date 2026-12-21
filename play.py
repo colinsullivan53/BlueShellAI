@@ -82,14 +82,13 @@ def run_episode(env, act=None, replay=None):
 
 # def svg(trace, title):
 def svg(trace, title, track=None):
-    # top-down path, blue (slow) -> red (fast), red dots offroad; grey lines = track checkpoints if track given
+    # top-down path, blue (slow) -> red (fast), red dots offroad; grey line = the track's racing line if track given
     size, margin = 800, 30
     xs = [step["pos"][0] for step in trace]
     zs = [step["pos"][2] for step in trace]
-    if track is not None:   # widen the view so every checkpoint line fits
-        for left, right in track.lines.values():
-            xs += [left[0], right[0]]
-            zs += [left[1], right[1]]
+    if track is not None:   # widen the view so the whole racing line fits
+        xs += [x for x, _, _ in track.points.values()]
+        zs += [z for _, _, z in track.points.values()]
     span = max(max(xs) - min(xs), max(zs) - min(zs), 1.0)
     top_speed = max(max(step["speed"] for step in trace), 1.0)
 
@@ -103,11 +102,10 @@ def svg(trace, title, track=None):
         f"<text x='10' y='{size + 25}' fill='#ddd' font-family='monospace'>{title}</text>",
     ]
     if track is not None:
-        for checkpoint, (left, right) in track.lines.items():
-            x1, y1 = point({"pos": (left[0], 0, left[1])})
-            x2, y2 = point({"pos": (right[0], 0, right[1])})
+        for a, b in track.segments:
+            x1, y1 = point({"pos": track.points[a]})
+            x2, y2 = point({"pos": track.points[b]})
             lines.append(f"<line x1='{x1:.1f}' y1='{y1:.1f}' x2='{x2:.1f}' y2='{y2:.1f}' stroke='#555' stroke-width='1.5'/>")
-            lines.append(f"<text x='{x1:.1f}' y='{y1:.1f}' fill='#888' font-family='monospace' font-size='11'>{checkpoint}</text>")
     for previous, step in zip(trace, trace[1:]):
         x1, y1 = point(previous)
         x2, y2 = point(step)
