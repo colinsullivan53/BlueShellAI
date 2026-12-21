@@ -20,6 +20,8 @@ VISION_DEVICE=${VISION_DEVICE:-cpu}
 VISION_BACKEND=${VISION_BACKEND:-Vulkan}
 YOLO_WEIGHTS=${YOLO_WEIGHTS:-yolo11n.pt}
 RUN_DIR=${RUN_DIR:-$ROOT/runs/luigi-vision-$(date +%Y%m%d-%H%M%S)-$$}
+LATEST_MODEL_DIR=${LATEST_MODEL_DIR:-$ROOT/model_weights}
+LATEST_WEIGHTS="$LATEST_MODEL_DIR/latest.pt"
 
 for name in STEPS TRAIN_SECONDS ENVS REPLAY_SIZE SAVE_EVERY EPISODES EVAL_EVERY EVAL_MAX_FRAMES; do
   if ! [[ ${!name} =~ ^[1-9][0-9]*$ ]]; then
@@ -47,6 +49,36 @@ STATE="$ROOT/track_files/luigi_circuit/$START/RMCE01.s01"
 if [[ ! -f "$STATE" || ! -f "$ROOT/tracks/luigi_circuit.csv" ]]; then
   echo "Luigi Circuit save state or checkpoint CSV is missing." >&2
   exit 1
+fi
+
+mkdir -p "$LATEST_MODEL_DIR"
+if [[ -n ${INIT_WEIGHTS:-} && ! -f "$INIT_WEIGHTS" ]]; then
+  echo "INIT_WEIGHTS does not exist: $INIT_WEIGHTS" >&2
+  exit 1
+fi
+
+# On first use, seed the persistent location from the newest prior visual run.
+if [[ -z ${INIT_WEIGHTS:-} && ! -f "$LATEST_WEIGHTS" ]]; then
+  bootstrap_weights=""
+  for candidate in "$ROOT"/runs/luigi-vision-*/latest.pt; do
+    [[ -f "$candidate" ]] || continue
+    if [[ -z "$bootstrap_weights" || "$candidate" -nt "$bootstrap_weights" ]]; then
+      bootstrap_weights="$candidate"
+    fi
+  done
+  if [[ -n "$bootstrap_weights" ]]; then
+    temporary_weights="$LATEST_WEIGHTS.$$.tmp"
+    cp "$bootstrap_weights" "$temporary_weights"
+    mv -f "$temporary_weights" "$LATEST_WEIGHTS"
+    echo "Seeded persistent weights from $bootstrap_weights"
+  fi
+fi
+
+INIT_ARGS=()
+if [[ -n ${INIT_WEIGHTS:-} ]]; then
+  INIT_ARGS+=(--init-weights "$INIT_WEIGHTS")
+elif [[ -f "$LATEST_WEIGHTS" ]]; then
+  INIT_ARGS+=(--init-weights "$LATEST_WEIGHTS")
 fi
 
 # Always compare Luigi against at least one other track with both required files.
@@ -90,6 +122,12 @@ if ! "$PYTHON" -c 'import numpy, torch, PIL, ultralytics, matplotlib' >/dev/null
 fi
 export BLUESHELL_USER_DIR="${BLUESHELL_USER_DIR:-$HOME/.local/share/blueshell/experiments/$(basename "$RUN_DIR")-$$}"
 echo "Run directory: $RUN_DIR"
+echo "Persistent latest weights: $LATEST_WEIGHTS"
+if (( ${#INIT_ARGS[@]} )); then
+  echo "Initializing from: ${INIT_ARGS[1]}"
+else
+  echo "No existing weights found; starting a new agent."
+fi
 echo "Training: Luigi Circuit (up to $STEPS steps or $TRAIN_SECONDS seconds, $ENVS environments, YOLO $VISION_DEVICE)"
 echo "Evaluation tracks: ${tracks[*]}"
 echo "Training Dolphin user directory: ${BLUESHELL_USER_DIR}-train0"
@@ -97,7 +135,8 @@ echo "Training and visual evaluation can take a long time."
 
 "$PYTHON" -u train.py "$GAME" "$STATE" --vision --steps "$STEPS" --max-seconds "$TRAIN_SECONDS" --envs "$ENVS" \
   --replay-size "$REPLAY_SIZE" --save-every "$SAVE_EVERY" --seed "$SEED" --out "$RUN_DIR" \
-  --vision-device "$VISION_DEVICE" --vision-backend "$VISION_BACKEND" --yolo-weights "$YOLO_WEIGHTS"
+  --vision-device "$VISION_DEVICE" --vision-backend "$VISION_BACKEND" --yolo-weights "$YOLO_WEIGHTS" \
+  --latest-weights "$LATEST_WEIGHTS" "${INIT_ARGS[@]}"
 
 # Plot training even if evaluation is interrupted or fails later.
 "$PYTHON" plots/plot_experiment.py "$RUN_DIR"

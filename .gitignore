@@ -8,6 +8,7 @@ mkw/
 dolphin-src/
 *.tar
 runs/
+model_weights/
 .vscode/
 .venv/
 track_files/

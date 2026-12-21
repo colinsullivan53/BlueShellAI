@@ -260,6 +260,8 @@ def write_config(path, args, env, obs_names=OBSERVATIONS, vision_config=None):
         "game": args.game,
         "save_state": args.state,
         "seed": args.seed,
+        "initial_weights": os.path.abspath(args.init_weights) if args.init_weights else None,
+        "latest_weights": os.path.abspath(args.latest_weights) if args.latest_weights else None,
         "total_steps": args.steps,
         "max_seconds": args.max_seconds,
         "hyperparameters": {
@@ -344,6 +346,8 @@ def main():
     parser.add_argument("--replay-size", type=int, default=REPLAY_SIZE, help="replay buffer capacity")
     parser.add_argument("--save-every", type=int, default=SAVE_EVERY, help="save numbered checkpoints every N steps")
     parser.add_argument("--out", default=os.path.join("runs", time.strftime("%Y%m%d-%H%M")))
+    parser.add_argument("--init-weights", help="initialize the Q-network from a saved state_dict")
+    parser.add_argument("--latest-weights", help="atomically publish each latest checkpoint to this path")
     parser.add_argument("--seed", type=int, default=0,
                         help="seeds python/numpy/torch (network init, exploration, replay sampling); "
                              "the emulators' timing still varies, so runs are not bit-identical")
@@ -381,6 +385,10 @@ def main():
         obs_names = observation_names(True)
 
     q1 = QNetwork(len(obs_names))
+    if args.init_weights:
+        q1.load_state_dict(torch.load(args.init_weights, map_location="cpu", weights_only=True))
+        print(f"Initialized Q-network weights from {args.init_weights}; optimizer, replay, and step count start fresh.",
+              flush=True)
     q2 = QNetwork(len(obs_names))
     q2.load_state_dict(q1.state_dict())
     optimizer = torch.optim.Adam(q1.parameters(), lr=LEARNING_RATE)
@@ -423,7 +431,26 @@ def main():
     window_start = (time.time(), 0)               # (time, steps) at the start of the window
 
     def save(name):
-        torch.save(q1.state_dict(), os.path.join(args.out, name))
+        path = os.path.join(args.out, name)
+        temporary_path = f"{path}.{os.getpid()}.tmp"
+        try:
+            torch.save(q1.state_dict(), temporary_path)
+            os.replace(temporary_path, path)
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+        if name == "latest.pt" and args.latest_weights and steps > 0:
+            latest_path = os.path.abspath(args.latest_weights)
+            if latest_path != os.path.abspath(path):
+                os.makedirs(os.path.dirname(latest_path), exist_ok=True)
+                publish_path = f"{latest_path}.{os.getpid()}.tmp"
+                try:
+                    shutil.copyfile(path, publish_path)
+                    os.replace(publish_path, latest_path)
+                finally:
+                    if os.path.exists(publish_path):
+                        os.remove(publish_path)
 
     def flush_stats():
         nonlocal window_start
