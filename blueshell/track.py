@@ -103,7 +103,7 @@ class Track:
         starts = {self.segment[0]}
         for _ in range(SEARCH_BACK):
             for point in list(starts):
-                starts.update(self.previous[point])
+                starts.update(self.previous.get(point, []))   # a branch start may have none
 
         nearby = []
         frontier = {(a, b) for a in starts for b in self.next[a]}
