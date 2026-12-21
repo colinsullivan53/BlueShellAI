@@ -16,7 +16,8 @@ class MKWiiEnv:
     # track_csv: track racing line CSV; by default tracks/<track>.csv for the save state's track
     # save_state: one save state, or a list (one per track) to play a random one of them each episode
     #   (a list needs the Linux pipe pad: the Windows pad can only load slot 1)
-    def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, track_csv=None, **dolphin_kwargs):
+    # max_frames: episode time limit; 300 s because harder tracks take 190-255 s to finish
+    def __init__(self, iso, frame_skip=4, max_frames=60 * 300, stuck_frames=180, track_csv=None, **dolphin_kwargs):
         self.frame_skip = frame_skip
         self.max_frames = max_frames
         self.stuck_frames = stuck_frames    # quit after frames without progress
