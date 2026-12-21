@@ -11,10 +11,14 @@ class MKWiiEnv:
 
     # def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, **dolphin_kwargs):
     # track_csv: track checkpoint CSV; by default tracks/<track>.csv for the save state's track
-    def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, track_csv=None, **dolphin_kwargs):
+    def __init__(self, iso, frame_skip=4, max_frames=60 * 180, stuck_frames=180, track_csv=None,
+                 vision=None, **dolphin_kwargs):
         self.frame_skip = frame_skip
         self.max_frames = max_frames
         self.stuck_frames = stuck_frames    # quit after frames without progress
+        self.vision = vision
+        if vision is not None and frame_skip < 2:
+            raise ValueError("Visual observations require frame_skip >= 2")
         if track_csv:
             self.track = Track(track_csv)
         elif dolphin_kwargs.get("save_state"):
@@ -24,6 +28,14 @@ class MKWiiEnv:
 
         self.dolphin = Dolphin(iso, **dolphin_kwargs).start()
         self.pad = self.dolphin.pad
+        self.capture = None
+        if vision is not None:
+            from blueshell.vision import ScreenshotCapture
+            try:
+                self.capture = ScreenshotCapture(self.dolphin)
+            except Exception:
+                self.dolphin.stop()
+                raise
         self.game = MKWii(self.dolphin.memory)
         self.pad.read_frame = self.game.frame    
 
@@ -32,8 +44,12 @@ class MKWiiEnv:
         self.start_frame = None
         self.progress_frame = None
 
-        self._wait_for_race()
-        self.pad.pause()
+        try:
+            self._wait_for_race()
+            self.pad.pause()
+        except BaseException:
+            self.dolphin.stop()
+            raise
 
     def _wait_for_race(self, timeout=60.0): 
         deadline = time.time() + timeout
@@ -120,13 +136,27 @@ class MKWiiEnv:
         self.pad.stick(0, 0)
         self.pad.flush()
 
+    def _observation_with_image(self, state, image):
+        obs = self._observe(state)
+        if image is not None:
+            try:
+                obs += self.vision.encode(image)
+            finally:
+                image.close()
+        return obs
+
     def step(self, action):
         self._apply(action)
-        self.pad.advance(self.frame_skip)
+        if self.capture:
+            image = self.capture.capture(self.frame_skip)
+        else:
+            self.pad.advance(self.frame_skip)
+            image = None
 
         state = self.game.state()
         if state is None:
-            return self._observe(self.last), 0.0, True, {"error": "left race", "why": "error", "progress": 0.0}
+            obs = self._observation_with_image(self.last, image)
+            return obs, 0.0, True, {"error": "left race", "why": "error", "progress": 0.0}
 
         progress = state["completion_max"] - self.last["completion_max"]   # laps
         if progress > 0 or state["stage"] < 2:   
@@ -153,20 +183,25 @@ class MKWiiEnv:
         info = dict(state)
         info["why"] = why
         info["progress"] = progress
-        return self._observe(state), reward, done, info
+        return self._observation_with_image(state, image), reward, done, info
 
     def reset(self):
         self._release_everything()
         self.pad.load_state()
 
+        # A screenshot requires a further frame boundary to flush the GPU readback.
+        image = self.capture.capture(2) if self.capture else None
+
         state = self.game.state()
         if state is None:
+            if image is not None:
+                image.close()
             raise RuntimeError("reset: not in a race after loading the save state")
 
         self.start_frame = state["frame"]
         self.progress_frame = state["frame"]
         self.last = state
-        return self._observe(state)
+        return self._observation_with_image(state, image)
 
     def close(self):
         self.dolphin.stop()

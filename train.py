@@ -12,10 +12,12 @@
 import argparse
 import collections
 import concurrent.futures
+import importlib.metadata
 import json
 import os
 import platform
 import random
+import shutil
 import subprocess
 import time
 
@@ -95,10 +97,10 @@ STATS_COLUMNS = [
 
 
 class QNetwork(nn.Module):
-    def __init__(self):
+    def __init__(self, obs_size=OBS_SIZE):
         super().__init__()
         self.shared = nn.Sequential(
-            nn.Linear(OBS_SIZE, 256),
+            nn.Linear(obs_size, 256),
             nn.ReLU(),
             nn.Linear(256, 256),
             nn.ReLU(),
@@ -116,12 +118,12 @@ class QNetwork(nn.Module):
 
 class ReplayBuffer:
     # fixed-size arrays, oldest entries overwritten first
-    def __init__(self, size):
+    def __init__(self, size, obs_size=OBS_SIZE):
         self.size = size
-        self.obs = np.zeros((size, OBS_SIZE), dtype=np.float32)
+        self.obs = np.zeros((size, obs_size), dtype=np.float32)
         self.action = np.zeros(size, dtype=np.int64)
         self.reward = np.zeros(size, dtype=np.float32)       # n-step sum
-        self.next_obs = np.zeros((size, OBS_SIZE), dtype=np.float32)
+        self.next_obs = np.zeros((size, obs_size), dtype=np.float32)
         self.discount = np.zeros(size, dtype=np.float32)    # GAMMA^k, 0 if race ended
         self.position = 0
         self.count = 0
@@ -249,7 +251,7 @@ def git_info():
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain", "--untracked-files=no"))}
 
 
-def write_config(path, args, env):
+def write_config(path, args, env, obs_names=OBSERVATIONS, vision_config=None):
     # snapshot of everything that defines this run, so plots can be labelled and runs compared
     run_config = {
         "started": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -258,13 +260,13 @@ def write_config(path, args, env):
         "seed": args.seed,
         "total_steps": args.steps,
         "hyperparameters": {
-            "N_ENVS": N_ENVS, "GAMMA": GAMMA, "N_STEP": N_STEP, "BATCH_SIZE": BATCH_SIZE,
-            "LEARNING_RATE": LEARNING_RATE, "REPLAY_SIZE": REPLAY_SIZE,
+            "N_ENVS": args.envs, "GAMMA": GAMMA, "N_STEP": N_STEP, "BATCH_SIZE": BATCH_SIZE,
+            "LEARNING_RATE": LEARNING_RATE, "REPLAY_SIZE": args.replay_size,
             "LEARNING_STARTS": LEARNING_STARTS, "TARGET_UPDATE_EVERY": TARGET_UPDATE_EVERY,
             "EPSILON_END": EPSILON_END, "EPSILON_DECAY_STEPS": EPSILON_DECAY_STEPS,
-            "SAVE_EVERY": SAVE_EVERY, "STATS_EVERY": STATS_EVERY,
+            "SAVE_EVERY": args.save_every, "STATS_EVERY": STATS_EVERY,
         },
-        "network": str(QNetwork()),
+        "network": str(QNetwork(len(obs_names))),
         "environment": {
             "frame_skip": env.frame_skip, "max_frames": env.max_frames, "stuck_frames": env.stuck_frames,
             # track observations: which checkpoint CSV, how many checkpoints ahead, distance scale
@@ -277,7 +279,8 @@ def write_config(path, args, env):
         },
         "actions": [{"name": action_name(a), "buttons": sorted(b), "stick_x": x}
                     for a, (b, x) in enumerate(ACTIONS)],
-        "observations": OBSERVATIONS,
+        "observations": obs_names,
+        "vision": vision_config,
         "git": git_info(),
         "host": platform.node(),
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
@@ -332,11 +335,20 @@ def main():
     parser.add_argument("game")
     parser.add_argument("state")
     parser.add_argument("--steps", type=int, default=TOTAL_STEPS)
+    parser.add_argument("--envs", type=int, default=N_ENVS, help="number of parallel Dolphin instances")
+    parser.add_argument("--replay-size", type=int, default=REPLAY_SIZE, help="replay buffer capacity")
+    parser.add_argument("--save-every", type=int, default=SAVE_EVERY, help="save numbered checkpoints every N steps")
     parser.add_argument("--out", default=os.path.join("runs", time.strftime("%Y%m%d-%H%M")))
     parser.add_argument("--seed", type=int, default=0,
                         help="seeds python/numpy/torch (network init, exploration, replay sampling); "
                              "the emulators' timing still varies, so runs are not bit-identical")
+    parser.add_argument("--vision", action="store_true", help="append rendered pixels and pretrained YOLO detections")
+    parser.add_argument("--yolo-weights", default="yolo11n.pt", help="pretrained Ultralytics YOLO weights")
+    parser.add_argument("--vision-device", default="cpu", help="YOLO inference device, e.g. cpu or 0")
+    parser.add_argument("--vision-backend", default="Vulkan", help="rendering backend for headless vision")
     args = parser.parse_args()
+    if args.envs < 1 or args.save_every < 1 or args.replay_size < LEARNING_STARTS:
+        parser.error(f"--envs and --save-every must be positive and --replay-size must be at least {LEARNING_STARTS}")
     os.makedirs(args.out, exist_ok=True)
     torch.set_num_threads(2)   # leave cores for Dolphin
 
@@ -344,20 +356,49 @@ def main():
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
 
-    q1 = QNetwork()
-    q2 = QNetwork()
+    vision = None
+    vision_config = None
+    obs_names = OBSERVATIONS
+    if args.vision:
+        from blueshell.vision import YOLOVision, file_sha256, observations as observation_names
+        vision = YOLOVision(args.yolo_weights, args.vision_device)
+        source = os.path.abspath(vision.model.ckpt_path)
+        saved = os.path.abspath(os.path.join(args.out, "vision_yolo.pt"))
+        if source != saved:
+            shutil.copyfile(source, saved)
+        vision_config = {"type": "yolo11", "weights": "vision_yolo.pt", "sha256": file_sha256(saved),
+                         "device": args.vision_device, "backend": args.vision_backend, "imgsz": 320,
+                         "capture_lag_frames_approx": 1,
+                         "ultralytics_version": importlib.metadata.version("ultralytics")}
+        obs_names = observation_names(True)
+
+    q1 = QNetwork(len(obs_names))
+    q2 = QNetwork(len(obs_names))
     q2.load_state_dict(q1.state_dict())
     optimizer = torch.optim.Adam(q1.parameters(), lr=LEARNING_RATE)
-    replay = ReplayBuffer(REPLAY_SIZE)
+    replay = ReplayBuffer(args.replay_size, len(obs_names))
 
     envs = []
-    for i in range(N_ENVS):
+    for i in range(args.envs):
         print(f"starting Dolphin {i}...", flush=True)
-        envs.append(MKWiiEnv(args.game, save_state=args.state, speed=0, user_dir=f"{default_user_dir()}-train{i}"))
-    write_config(os.path.join(args.out, "config.json"), args, envs[0])
+        try:
+            envs.append(MKWiiEnv(args.game, save_state=args.state, speed=0,
+                                 video=args.vision_backend if vision else "Null", vision=vision,
+                                 user_dir=f"{default_user_dir()}-train{i}"))
+        except BaseException:
+            for env in envs:
+                env.close()
+            raise
+    write_config(os.path.join(args.out, "config.json"), args, envs[0], obs_names, vision_config)
 
-    pool = concurrent.futures.ThreadPoolExecutor(N_ENVS)
-    observations = [env.reset() for env in envs]
+    pool = concurrent.futures.ThreadPoolExecutor(args.envs)
+    try:
+        observations = [env.reset() for env in envs]
+    except BaseException:
+        pool.shutdown(wait=True)
+        for env in envs:
+            env.close()
+        raise
     recent_steps = [collections.deque() for _ in envs]   # (obs, action, reward)
     # episode_progress = [0.0] * N_ENVS   # old: now EpisodeStats.progress
     episode_stats = [EpisodeStats() for _ in envs]
@@ -365,7 +406,7 @@ def main():
     steps = 0
     updates = 0
     episodes = 0
-    next_save = SAVE_EVERY
+    next_save = args.save_every
     start_time = time.time()
     # log = open(os.path.join(args.out, "log.csv"), "a")   # old: headerless 6-column log, replaced by CsvLog
     episode_log = CsvLog(os.path.join(args.out, "log.csv"), EPISODE_COLUMNS)
@@ -381,7 +422,7 @@ def main():
             epsilon = max(EPSILON_END, 1.0 - steps / EPSILON_DECAY_STEPS)
             actions = choose_actions(q1, observations, epsilon)
             results = list(pool.map(lambda env, action: env.step(action), envs, actions))
-            steps += N_ENVS
+            steps += args.envs
 
             for i, (next_obs, reward, done, info) in enumerate(results):
                 recent_steps[i].append((observations[i], actions[i], reward))
@@ -444,12 +485,13 @@ def main():
                 save(f"model_{next_save}.pt")
                 save("latest.pt")
                 print(f"saved model_{next_save}.pt", flush=True)
-                next_save += SAVE_EVERY
+                next_save += args.save_every
 
     except KeyboardInterrupt:
         print("Training Manually Ended", flush=True)
     finally:
         save("latest.pt")
+        pool.shutdown(wait=True)
         for env in envs:
             env.close()
         # log.close()   # old

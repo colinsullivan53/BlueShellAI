@@ -3,6 +3,7 @@ __pycache__/
 *.iso
 *.wbfs
 *.rvz
+yolo11n.pt
 mkw/
 dolphin-src/
 *.tar

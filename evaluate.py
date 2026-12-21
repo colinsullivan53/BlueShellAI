@@ -59,9 +59,9 @@ def checkpoints(run_dir, every):
     return picked
 
 
-def load_act(weights):
+def load_act(weights, obs_size=len(OBSERVATIONS)):
     # greedy policy: always the action with the highest Q value
-    network = QNetwork()
+    network = QNetwork(obs_size)
     network.load_state_dict(torch.load(weights, map_location="cpu"))
     network.eval()
 
@@ -91,6 +91,8 @@ def main():
     parser.add_argument("--episodes", type=int, default=1,
                         help="episodes per (track, checkpoint); greedy + same save state should repeat "
                              "exactly, so run 2 once to confirm and then use 1")
+    parser.add_argument("--vision-device", default="cpu", help="YOLO inference device for visual checkpoints")
+    parser.add_argument("--max-frames", type=int, default=60 * 180, help="maximum frames per episode")
     args = parser.parse_args()
     torch.set_num_threads(2)
 
@@ -111,16 +113,24 @@ def main():
 
     # which track the run trained on, from the save state path in config.json
     trained_state = ""
+    vision = None
+    vision_settings = None
+    obs_names = OBSERVATIONS
     config_path = os.path.join(args.run_dir, "config.json")
     if os.path.exists(config_path):
         with open(config_path) as config_file:
             # trained_state = os.path.normpath(json.load(config_file)["save_state"])
             run_config = json.load(config_file)
         trained_state = os.path.normpath(run_config["save_state"])
+        vision_settings = run_config.get("vision")
+        if vision_settings:
+            from blueshell.vision import load_run_vision, observations
+            vision = load_run_vision(args.run_dir, run_config, args.vision_device)
+            obs_names = observations(True)
         # checkpoints only work with the observations they were trained on
-        if run_config.get("observations") != OBSERVATIONS:
+        if run_config.get("observations") != obs_names:
             raise SystemExit(f"{args.run_dir} was trained with different observations than this code uses:\n"
-                             f"  run:  {run_config.get('observations')}\n  code: {OBSERVATIONS}\n"
+                             f"  run:  {run_config.get('observations')}\n  code: {obs_names}\n"
                              f"Check out the commit in its config.json (git.commit) to evaluate it.")
 
     out_csv = os.path.join(args.run_dir, "eval.csv")
@@ -143,10 +153,12 @@ def main():
 
             # one Dolphin per track (the save state is fixed at launch), reused for every checkpoint
             user_dir = f"{default_user_dir()}-eval-{os.path.basename(os.path.normpath(args.run_dir))}"
-            env = MKWiiEnv(args.game, save_state=state, speed=0, user_dir=user_dir)
+            env = MKWiiEnv(args.game, save_state=state, speed=0, user_dir=user_dir,
+                           video=vision_settings["backend"] if vision else "Null", vision=vision,
+                           max_frames=args.max_frames)
             try:
                 for step, path in todo:
-                    act = load_act(path)
+                    act = load_act(path, len(obs_names))
                     for episode in range(args.episodes):
                         if (track, step, episode) in done:
                             continue

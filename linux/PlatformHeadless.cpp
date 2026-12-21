@@ -119,15 +119,23 @@ static std::string RunControlCommand(Core::System& system, const std::string& li
     Core::SetState(system, Core::State::Running);
     return "OK";
   }
-  if (command == "STEP")
+  if (command == "STEP" || command == "FRAME")
   {
     if (Core::GetState(system) != Core::State::Paused)
       return "ERR not paused";
+    if (number < 1)
+      return "ERR invalid frame count";
+    if (command == "FRAME" && number < 2)
+      return "ERR FRAME requires at least two frames";
     // Read any controller commands the client sent before this STEP, so they
     // apply to the frames we're about to run.
     g_controller_interface.UpdateInput();
     for (int frame = 0; frame < number; frame++)
     {
+      // The next frame boundary flushes the GPU readback. The image therefore
+      // precedes the final stepped frame; PNG encoding is asynchronous.
+      if (command == "FRAME" && frame == number - 2)
+        Core::SaveScreenShot("bsl_frame");
       Core::DoFrameStep(system);
       if (!WaitUntilPaused(system, 5.0))
         return "ERR frame step timed out";

@@ -30,6 +30,8 @@ def default_exe():
 
 
 def default_user_dir():
+    if os.environ.get("BLUESHELL_USER_DIR"):
+        return os.environ["BLUESHELL_USER_DIR"]
     if sys.platform == "win32":
         return os.path.join(ROOT, "dolphin", "user") 
     return os.path.expanduser("~/.local/share/blueshell/user")

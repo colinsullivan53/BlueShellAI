@@ -15,7 +15,7 @@ from blueshell.config import OBSERVATIONS
 from blueshell.game import MKWiiEnv
 from train import QNetwork
 
-def load_policy(path, weights):
+def load_policy(path, weights, obs_names=OBSERVATIONS):
     spec = importlib.util.spec_from_file_location("policy", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -25,12 +25,12 @@ def load_policy(path, weights):
     if os.path.exists(config_path):
         with open(config_path) as config_file:
             trained_observations = json.load(config_file).get("observations")
-        if trained_observations != OBSERVATIONS:
+        if trained_observations != obs_names:
             raise SystemExit(f"{weights} was trained with different observations than this code uses:\n"
-                             f"  run:  {trained_observations}\n  code: {OBSERVATIONS}\n"
+                             f"  run:  {trained_observations}\n  code: {obs_names}\n"
                              f"Check out the commit in its config.json (git.commit) to play it.")
 
-    network = QNetwork()
+    network = QNetwork(len(obs_names))
     network.load_state_dict(torch.load(weights, map_location="cpu"))
     network.eval()
 
@@ -60,6 +60,8 @@ def run_episode(env, act=None, replay=None):
         obs, reward, done, info = env.step(action)
         progress += info["progress"]
         total_reward += reward
+        if info.get("why") == "error":
+            break
         trace.append({
             "frame": info["frame"],
             "action": action,
@@ -84,6 +86,8 @@ def run_episode(env, act=None, replay=None):
 def svg(trace, title, track=None):
     # top-down path, blue (slow) -> red (fast), red dots offroad; grey lines = track checkpoints if track given
     size, margin = 800, 30
+    if not trace:
+        return f"<svg xmlns='http://www.w3.org/2000/svg' width='{size}' height='{size}'></svg>"
     xs = [step["pos"][0] for step in trace]
     zs = [step["pos"][2] for step in trace]
     if track is not None:   # widen the view so every checkpoint line fits
@@ -130,18 +134,36 @@ def main():
     parser.add_argument("--weights")
     parser.add_argument("--replay", help="ep*.json from an earlier run")
     parser.add_argument("--episodes", type=int, default=1)
+    parser.add_argument("--max-frames", type=int, default=60 * 180, help="maximum frames per episode")
     parser.add_argument("--watch", action="store_true", help="visible window at realtime speed")
+    parser.add_argument("--vision-device", default="cpu", help="YOLO inference device for visual checkpoints")
     parser.add_argument("--out")
     args = parser.parse_args()
 
     act = None
     replay = None
+    vision = None
+    vision_settings = None
     if args.replay:
         with open(args.replay) as replay_file:
             replay = [step["action"] for step in json.load(replay_file)["trace"]]
         name = "replay-" + os.path.splitext(os.path.basename(args.replay))[0]
     elif args.policy:
-        act = load_policy(args.policy, args.weights)
+        if not args.weights:
+            parser.error("--policy requires --weights")
+        config_path = os.path.join(os.path.dirname(args.weights), "config.json")
+        obs_names = OBSERVATIONS
+        if os.path.exists(config_path):
+            with open(config_path) as f:
+                run_config = json.load(f)
+            vision_settings = run_config.get("vision")
+            if vision_settings:
+                if args.watch:
+                    parser.error("visual checkpoints currently require headless capture; --watch is unsupported")
+                from blueshell.vision import load_run_vision, observations
+                vision = load_run_vision(os.path.dirname(args.weights), run_config, args.vision_device)
+                obs_names = observations(True)
+        act = load_policy(args.policy, args.weights, obs_names)
         name = os.path.splitext(os.path.basename(args.policy))[0]
     else:
         parser.error("need --policy or --replay")
@@ -149,14 +171,17 @@ def main():
     out = args.out or os.path.join("runs", f"{name}-{time.strftime('%Y%m%d-%H%M%S')}")
     os.makedirs(out, exist_ok=True)
 
-    if not args.watch:
+    if vision:
+        video, speed = vision_settings["backend"], 0
+    elif not args.watch:
         video, speed = "Null", 0
     elif sys.platform == "win32":
         video, speed = "D3D11", 1.0
     else:
         video, speed = "OGL", 1.0
 
-    env = MKWiiEnv(args.game, save_state=args.state, video=video, speed=speed)
+    env = MKWiiEnv(args.game, save_state=args.state, video=video, speed=speed, vision=vision,
+                   max_frames=args.max_frames)
     results = []
     try:
         for episode in range(args.episodes):
