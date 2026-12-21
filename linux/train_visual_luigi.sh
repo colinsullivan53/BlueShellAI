@@ -8,6 +8,7 @@ PYTHON=${PYTHON:-$ROOT/.venv/bin/python}
 GAME=${GAME:-$ROOT/RMCE01.wbfs}
 START=${START:-go}
 STEPS=${STEPS:-300000}
+TRAIN_SECONDS=${TRAIN_SECONDS:-32400}  # 9 hours; evaluation and plotting are separate
 ENVS=${ENVS:-1}
 REPLAY_SIZE=${REPLAY_SIZE:-100000}
 SAVE_EVERY=${SAVE_EVERY:-50000}
@@ -20,7 +21,7 @@ VISION_BACKEND=${VISION_BACKEND:-Vulkan}
 YOLO_WEIGHTS=${YOLO_WEIGHTS:-yolo11n.pt}
 RUN_DIR=${RUN_DIR:-$ROOT/runs/luigi-vision-$(date +%Y%m%d-%H%M%S)-$$}
 
-for name in STEPS ENVS REPLAY_SIZE SAVE_EVERY EPISODES EVAL_EVERY EVAL_MAX_FRAMES; do
+for name in STEPS TRAIN_SECONDS ENVS REPLAY_SIZE SAVE_EVERY EPISODES EVAL_EVERY EVAL_MAX_FRAMES; do
   if ! [[ ${!name} =~ ^[1-9][0-9]*$ ]]; then
     echo "$name must be a positive integer." >&2
     exit 1
@@ -89,12 +90,12 @@ if ! "$PYTHON" -c 'import numpy, torch, PIL, ultralytics, matplotlib' >/dev/null
 fi
 export BLUESHELL_USER_DIR="${BLUESHELL_USER_DIR:-$HOME/.local/share/blueshell/experiments/$(basename "$RUN_DIR")-$$}"
 echo "Run directory: $RUN_DIR"
-echo "Training: Luigi Circuit ($STEPS steps, $ENVS environments, YOLO $VISION_DEVICE)"
+echo "Training: Luigi Circuit (up to $STEPS steps or $TRAIN_SECONDS seconds, $ENVS environments, YOLO $VISION_DEVICE)"
 echo "Evaluation tracks: ${tracks[*]}"
 echo "Training Dolphin user directory: ${BLUESHELL_USER_DIR}-train0"
 echo "Training and visual evaluation can take a long time."
 
-"$PYTHON" -u train.py "$GAME" "$STATE" --vision --steps "$STEPS" --envs "$ENVS" \
+"$PYTHON" -u train.py "$GAME" "$STATE" --vision --steps "$STEPS" --max-seconds "$TRAIN_SECONDS" --envs "$ENVS" \
   --replay-size "$REPLAY_SIZE" --save-every "$SAVE_EVERY" --seed "$SEED" --out "$RUN_DIR" \
   --vision-device "$VISION_DEVICE" --vision-backend "$VISION_BACKEND" --yolo-weights "$YOLO_WEIGHTS"
 

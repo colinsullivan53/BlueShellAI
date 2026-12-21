@@ -14,6 +14,7 @@ import collections
 import concurrent.futures
 import importlib.metadata
 import json
+import math
 import os
 import platform
 import random
@@ -48,6 +49,7 @@ STATS_EVERY = 1_000            # gradient updates averaged into each train_stats
 OBS_SIZE = len(OBSERVATIONS)
 N_ACTIONS = len(ACTIONS)
 RANDOM_ACTIONS = [i for i, (buttons, _) in enumerate(ACTIONS) if "L" not in buttons] 
+training_clock = time.monotonic
 
 
 def action_name(index):
@@ -259,6 +261,7 @@ def write_config(path, args, env, obs_names=OBSERVATIONS, vision_config=None):
         "save_state": args.state,
         "seed": args.seed,
         "total_steps": args.steps,
+        "max_seconds": args.max_seconds,
         "hyperparameters": {
             "N_ENVS": args.envs, "GAMMA": GAMMA, "N_STEP": N_STEP, "BATCH_SIZE": BATCH_SIZE,
             "LEARNING_RATE": LEARNING_RATE, "REPLAY_SIZE": args.replay_size,
@@ -335,6 +338,8 @@ def main():
     parser.add_argument("game")
     parser.add_argument("state")
     parser.add_argument("--steps", type=int, default=TOTAL_STEPS)
+    parser.add_argument("--max-seconds", type=float, default=None,
+                        help="stop training after this many seconds (checked between iterations)")
     parser.add_argument("--envs", type=int, default=N_ENVS, help="number of parallel Dolphin instances")
     parser.add_argument("--replay-size", type=int, default=REPLAY_SIZE, help="replay buffer capacity")
     parser.add_argument("--save-every", type=int, default=SAVE_EVERY, help="save numbered checkpoints every N steps")
@@ -347,6 +352,9 @@ def main():
     parser.add_argument("--vision-device", default="cpu", help="YOLO inference device, e.g. cpu or 0")
     parser.add_argument("--vision-backend", default="Vulkan", help="rendering backend for headless vision")
     args = parser.parse_args()
+    clock_start = training_clock()
+    if args.max_seconds is not None and (not math.isfinite(args.max_seconds) or args.max_seconds <= 0):
+        parser.error("--max-seconds must be a positive finite number")
     if args.envs < 1 or args.save_every < 1 or args.replay_size < LEARNING_STARTS:
         parser.error(f"--envs and --save-every must be positive and --replay-size must be at least {LEARNING_STARTS}")
     os.makedirs(args.out, exist_ok=True)
@@ -436,6 +444,9 @@ def main():
 
     try:
         while steps < args.steps:
+            if args.max_seconds is not None and training_clock() - clock_start >= args.max_seconds:
+                print(f"Training time limit reached ({args.max_seconds:g} seconds).", flush=True)
+                break
             epsilon = max(EPSILON_END, 1.0 - steps / EPSILON_DECAY_STEPS)
             actions = choose_actions(q1, observations, epsilon)
             results = list(pool.map(lambda env, action: env.step(action), envs, actions))
@@ -508,6 +519,8 @@ def main():
         episode_log.close()
         stats_log.close()
         print(f"done: {steps:,} steps, {episodes} episodes. Models in {args.out}/", flush=True)
+    if steps == 0 and args.steps > 0:
+        raise RuntimeError("Training ended before completing any steps; no numbered checkpoint was produced")
 
 if __name__ == "__main__":
     main()
