@@ -110,13 +110,17 @@ def main():
         raise SystemExit(f"no model_*.pt in {args.run_dir}")
 
     # which track the run trained on, from the save state path in config.json
-    trained_state = ""
+    trained_tracks = []
     config_path = os.path.join(args.run_dir, "config.json")
     if os.path.exists(config_path):
         with open(config_path) as config_file:
             # trained_state = os.path.normpath(json.load(config_file)["save_state"])
             run_config = json.load(config_file)
-        trained_state = os.path.normpath(run_config["save_state"])
+        trained_states = run_config["save_state"]
+        if isinstance(trained_states, str):   # older runs trained on one save state
+            trained_states = [trained_states]
+        # save_state looks like .../track_files/<track>/<start>/RMCE01.s01
+        trained_tracks = [os.path.normpath(state).split(os.sep)[-3] for state in trained_states]
         # checkpoints only work with the observations they were trained on
         if run_config.get("observations") != OBSERVATIONS:
             raise SystemExit(f"{args.run_dir} was trained with different observations than this code uses:\n"
@@ -138,8 +142,7 @@ def main():
                 continue
             # state = os.path.join("tracks", track, args.start, "RMCE01.s01")
             state = os.path.join(TRACK_FILES_DIR, track, args.start, "RMCE01.s01")
-            # save_state looks like .../track_files/<track>/<start>/RMCE01.s01
-            trained_on = int(trained_state.split(os.sep)[-3:-2] == [track])
+            trained_on = int(track in trained_tracks)
 
             # one Dolphin per track (the save state is fixed at launch), reused for every checkpoint
             user_dir = f"{default_user_dir()}-eval-{os.path.basename(os.path.normpath(args.run_dir))}"

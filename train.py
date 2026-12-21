@@ -1,5 +1,6 @@
 # Double DQN (dueling, n-step) on Luigi Circuit time trial, N_ENVS Dolphins in parallel
-# python3 train.py GAME STATE [--steps N] [--out DIR] [--seed S]
+# python3 train.py GAME STATE [STATE ...] [--steps N] [--out DIR] [--seed S]
+# several STATEs (one per track): Dolphin i plays STATE[i % number of states]
 # (old usage line) # python3 agent.py GAME STATE
 #
 # Files written to --out:
@@ -330,7 +331,7 @@ def train_step(q1, q2, optimizer, replay):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("game")
-    parser.add_argument("state")
+    parser.add_argument("state", nargs="+")
     parser.add_argument("--steps", type=int, default=TOTAL_STEPS)
     parser.add_argument("--out", default=os.path.join("runs", time.strftime("%Y%m%d-%H%M")))
     parser.add_argument("--seed", type=int, default=0,
@@ -353,7 +354,7 @@ def main():
     envs = []
     for i in range(N_ENVS):
         print(f"starting Dolphin {i}...", flush=True)
-        envs.append(MKWiiEnv(args.game, save_state=args.state, speed=0, user_dir=f"{default_user_dir()}-train{i}"))
+        envs.append(MKWiiEnv(args.game, save_state=args.state[i % len(args.state)], speed=0, user_dir=f"{default_user_dir()}-train{i}"))
     write_config(os.path.join(args.out, "config.json"), args, envs[0])
 
     pool = concurrent.futures.ThreadPoolExecutor(N_ENVS)
