@@ -64,6 +64,7 @@ class Track:
                     print(f"warning: game reported checkpoint {current}, not in {self.path}", flush=True)
                     self.warned = True
                 break
+            # if there is a fork, add the closest checkpoint 
             current = min(following, key=lambda n: math.dist(self.midpoints[n], (x, z)))
             ids.append(current)
         return ids

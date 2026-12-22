@@ -11,7 +11,9 @@ quota -s 2>/dev/null | tail -2 || true
 
 echo "== game files"
 test -f "$REPO/RMCE01.wbfs" || { echo "missing $REPO/RMCE01.wbfs (rsync it over)" >&2; exit 1; }
-test -f "$REPO/tracks/luigi_circuit/go/RMCE01.s01" || { echo "missing tracks/ (rsync it over)" >&2; exit 1; }
+# test -f "$REPO/tracks/luigi_circuit/go/RMCE01.s01" || { echo "missing tracks/ (rsync it over)" >&2; exit 1; }
+test -f "$REPO/track_files/luigi_circuit/go/RMCE01.s01" || { echo "missing track_files/ save states (rsync it over)" >&2; exit 1; }
+test -f "$REPO/tracks/luigi_circuit.csv" || { echo "missing tracks/luigi_circuit.csv (checkpoint CSVs are in git)" >&2; exit 1; }
 echo "ok"
 
 echo "== python venv"

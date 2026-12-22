@@ -1,11 +1,13 @@
 # Run and evaluate a policy, or replay a saved run
 # python3 play.py GAME STATE --policy POLICY.py [--weights FILE] [--episodes N] [--watch]
 # python3 play.py GAME STATE --replay runs/x/ep0.json --watch
+# python3 play.py GAME STATE --replay runs/x/ep0.json --record    (writes OUT/video.mp4, works headless)
 # policy file defines load(weights_path) -> act(obs) -> action index
 import argparse
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -149,14 +151,16 @@ def main():
     out = args.out or os.path.join("runs", f"{name}-{time.strftime('%Y%m%d-%H%M%S')}")
     os.makedirs(out, exist_ok=True)
 
-    if not args.watch:
+    if args.record:
+        video, speed = args.record_backend, 0   # frame dumps keep every frame, so no need for realtime
+    elif not args.watch:
         video, speed = "Null", 0
     elif sys.platform == "win32":
         video, speed = "D3D11", 1.0
     else:
         video, speed = "OGL", 1.0
 
-    env = MKWiiEnv(args.game, save_state=args.state, video=video, speed=speed)
+    env = MKWiiEnv(args.game, save_state=args.state, video=video, speed=speed, dump_frames=args.record)
     results = []
     try:
         for episode in range(args.episodes):
@@ -179,6 +183,7 @@ def main():
             results.append(result)
     finally:
         env.close()
+
 
     finish_times = [result["finish_time"] for result in results if result["finish_time"]]
     summary = {

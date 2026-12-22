@@ -30,6 +30,9 @@ def default_exe():
 
 
 def default_user_dir():
+    # slurm/*.sbatch set BLUESHELL_USER_DIR to a per-job dir on node-local disk (Dolphin config + FIFOs)
+    if os.environ.get("BLUESHELL_USER_DIR"):
+        return os.environ["BLUESHELL_USER_DIR"]
     if sys.platform == "win32":
         return os.path.join(ROOT, "dolphin", "user") 
     return os.path.expanduser("~/.local/share/blueshell/user")
@@ -37,13 +40,15 @@ def default_user_dir():
 
 class Dolphin:
     # video: "Null", "D3D11", "OGL", "Vulkan".  speed: 1.0 realtime, 0 unlimited 
-    def __init__(self, iso, exe=None, user_dir=None, video="Null", speed=1.0, save_state=None):
+    # dump_frames: Dolphin writes every rendered frame to <user_dir>/Dump/Frames/*.avi (needs a real video backend)
+    def __init__(self, iso, exe=None, user_dir=None, video="Null", speed=1.0, save_state=None, dump_frames=False):
         self.iso = os.path.abspath(iso)
         self.exe = exe or default_exe()
         self.user_dir = os.path.abspath(user_dir or default_user_dir())
         self.video = video
         self.speed = speed
         self.save_state = save_state
+        self.dump_frames = dump_frames
 
         self.proc = None
         self.memory = None
@@ -77,8 +82,12 @@ class Dolphin:
         config_dir = os.path.join(self.user_dir, "Config")
         os.makedirs(config_dir, exist_ok=True)
 
+        dolphin_ini = config.DOLPHIN_INI.format(speed=self.speed)
+        if self.dump_frames:
+            dolphin_ini += "[Movie]\nDumpFrames = True\nDumpFramesSilent = True\n"
+            shutil.rmtree(self.frame_dump_dir(), ignore_errors=True)   # old dumps would be mixed in
         config_files = {
-            "Dolphin.ini": config.DOLPHIN_INI.format(speed=self.speed),
+            "Dolphin.ini": dolphin_ini,
             "WiimoteNew.ini": config.WIIMOTE_INI,
         }
         config_files.update(self.pad.config_files())
@@ -86,6 +95,16 @@ class Dolphin:
         for file_name, text in config_files.items():
             with open(os.path.join(config_dir, file_name), "w") as config_file:
                 config_file.write(text)
+
+    def frame_dump_dir(self):
+        return os.path.join(self.user_dir, "Dump", "Frames")
+
+    def frame_dumps(self):
+        # Dolphin starts a new file when the resolution changes: framedump0.avi, framedump1.avi, ...
+        if not os.path.isdir(self.frame_dump_dir()):
+            return []
+        names = sorted(name for name in os.listdir(self.frame_dump_dir()) if name.endswith(".avi"))
+        return [os.path.join(self.frame_dump_dir(), name) for name in names]
 
     def _copy_save_state(self): 
         if not self.save_state:

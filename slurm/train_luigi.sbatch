@@ -26,8 +26,11 @@ source "$REPO/.venv/bin/activate"
 echo "host $(hostname)  job ${SLURM_JOB_ID:-none}  track $TRACK/$START  steps $STEPS  -> $RUN_DIR"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || echo "no GPU allocated"
 
-python -u train.py RMCE01.wbfs "tracks/$TRACK/$START/RMCE01.s01" --steps "$STEPS" --out "$RUN_DIR"
+# python -u train.py RMCE01.wbfs "tracks/$TRACK/$START/RMCE01.s01" --steps "$STEPS" --out "$RUN_DIR"
+# save states are in track_files/; the track's checkpoint CSV (tracks/$TRACK.csv) is found from this path
+python -u train.py RMCE01.wbfs "track_files/$TRACK/$START/RMCE01.s01" --steps "$STEPS" --out "$RUN_DIR"
 
 # quick greedy evaluation of the final weights (writes ep*.svg paths + summary.json)
-python -u play.py RMCE01.wbfs "tracks/$TRACK/$START/RMCE01.s01" \
+# python -u play.py RMCE01.wbfs "tracks/$TRACK/$START/RMCE01.s01" \
+python -u play.py RMCE01.wbfs "track_files/$TRACK/$START/RMCE01.s01" \
   --policy train.py --weights "$RUN_DIR/latest.pt" --episodes 3 --out "$RUN_DIR/eval"
